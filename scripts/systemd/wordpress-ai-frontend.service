@@ -1,0 +1,20 @@
+[Unit]
+Description=WordPress AI Agent Next.js frontend
+After=network.target wordpress-ai-api.service
+
+[Service]
+Type=simple
+User=wordpress-ai
+Group=wordpress-ai
+WorkingDirectory=/srv/wordpress-ai/frontend
+Environment=NODE_ENV=production
+Environment=NEXT_TELEMETRY_DISABLED=1
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

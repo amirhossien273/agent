@@ -1,0 +1,60 @@
+:root,
+[data-tone='violet'] {
+  --tone-light: #ad7aff;
+  --tone-face: #712fe4;
+  --tone-edge: #42149d;
+}
+[data-tone='pink'] {
+  --tone-light: #ff84d6;
+  --tone-face: #c93496;
+  --tone-edge: #8c1f67;
+}
+[data-tone='blue'] {
+  --tone-light: #71c7ff;
+  --tone-face: #2f70e5;
+  --tone-edge: #1c439c;
+}
+[data-tone='amber'] {
+  --tone-light: #ffc97d;
+  --tone-face: #da6c24;
+  --tone-edge: #9c3d14;
+}
+[data-tone='mint'] {
+  --tone-light: #73ebca;
+  --tone-face: #0e947d;
+  --tone-edge: #075d4f;
+}
+
+.layered-icon {
+  --icon-size: 2.45rem;
+  --icon-depth: 0.18rem;
+  --symbol-fill: 1;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--icon-size);
+  block-size: var(--icon-size);
+  border-radius: 30%;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 29% 15%, #ffffff49 0%, transparent 58%),
+    linear-gradient(146deg, var(--tone-light) -15%, var(--tone-face) 57%, var(--tone-edge) 125%);
+  box-shadow:
+    inset 0 1px 2px #fff9,
+    inset 0 -2px 3px #0002,
+    0 var(--icon-depth) 0 var(--tone-edge),
+    0 calc(var(--icon-depth) + 4px) 11px -3px color-mix(in srgb, var(--tone-edge) 52%, transparent);
+  transform: perspective(12rem) rotateX(10deg) rotateY(-12deg) rotate(-7deg);
+  transition: transform 220ms cubic-bezier(0.2, 0.75, 0.3, 1.3);
+}
+.layered-icon .material-symbol {
+  filter: drop-shadow(0 1px 2px #1506295e);
+}
+@media (hover: hover) {
+  :is(a, button):hover .layered-icon {
+    transform: translateY(-2px) perspective(12rem) rotateY(8deg) rotate(3deg);
+  }
+}
+:is(a, button):active .layered-icon {
+  transform: translateY(2px) scale(0.96);
+}

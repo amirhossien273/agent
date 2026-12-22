@@ -1,0 +1,11 @@
+# Native Linux deployment
+
+Create an unprivileged service account named `wordpress-ai` and a PostgreSQL login for the app. Place your checkout at `/srv/wordpress-ai`, create its virtual environment following the README, and install the backend dependencies. Store environment configuration at `/etc/wordpress-ai/app.env` with access restricted to the service account and system administrators. Set `APP_ENV=production`, set `DATABASE_URL` to a `postgresql+asyncpg://` URL, use the actual HTTPS origin in `CORS_ORIGINS`, and configure an absolute `MEDIA_STORAGE_PATH` under `/var/lib/wordpress-ai`.
+
+Run Alembic with the production configuration before starting the services. Build the Next.js application in `frontend` with `npm ci` and `npm run build`. Use `NEXT_PUBLIC_API_BASE_URL=/api/v1` so Nginx forwards API and event requests on the public dashboard origin. Install the example service files from `scripts/systemd` into your service configuration and adapt the Nginx example in `scripts/nginx` for your domain and certificate paths. Validate with `nginx -t` before reloading. Keep the API bound to loopback and proxy requests through TLS.
+
+Enable the API and worker with `systemctl enable --now wordpress-ai-api wordpress-ai-worker wordpress-ai-frontend`. Check the service journals and verify `/health` and `/ready`. Limit access to the API documentation at the reverse proxy if the service is public.
+
+Back up PostgreSQL, the media directory, and the encryption key. Restore the key alongside its corresponding database backup. Rotating it requires re-encrypting stored credentials. Set ArvanCloud input and output token pricing in the environment if enforcing spend limits. The application reserves estimated costs before sending requests. Provider billing is authoritative.
+
+If a task reports an uncertain WordPress write, open the site in WordPress and use its title, slug, media filename, or known ID to verify the result. The failed task is blocked from retrying at that point. Inspect the remote record before submitting a fresh task. Keep task logs and API and worker journals for diagnosis. On Windows run the API and worker as separate native processes under an account with access to the protected configuration and media directory.

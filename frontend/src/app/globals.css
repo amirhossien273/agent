@@ -1,0 +1,6 @@
+@import 'tailwindcss';
+@import '../styles/theme.css';
+@import '../styles/globals.css';
+@import '../styles/product.css';
+@import '../styles/layered-icons.css';
+@import '../styles/workspace.css';

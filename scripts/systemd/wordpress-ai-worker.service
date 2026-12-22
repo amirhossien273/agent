@@ -1,0 +1,23 @@
+[Unit]
+Description=WordPress AI Agent queue worker
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=wordpress-ai
+Group=wordpress-ai
+WorkingDirectory=/srv/wordpress-ai/backend
+EnvironmentFile=/etc/wordpress-ai/app.env
+ExecStart=/srv/wordpress-ai/.venv/bin/python -m app.workers.main
+Restart=on-failure
+TimeoutStopSec=940
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+StateDirectory=wordpress-ai
+
+[Install]
+WantedBy=multi-user.target
