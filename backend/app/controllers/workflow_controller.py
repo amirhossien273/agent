@@ -9,7 +9,9 @@ class WorkflowController:
         return await self.service.list(scope, website_id, page, limit)
 
     async def patch(self, scope, workflow_id, body):
-        return await self.service.set_active(scope, workflow_id, body.active)
+        return await self.service.set_active(
+            scope, workflow_id, body.active, body.approval_policy
+        )
 
     async def history(self, scope, workflow_id, page, limit):
         return await self.service.history(scope, workflow_id, page, limit)

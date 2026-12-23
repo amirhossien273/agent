@@ -174,3 +174,107 @@ async def test_workflow_progression_review_and_no_overlap(api):
         row = await db.get(WorkflowRun, UUID(next_run["id"]))
         row.next_check_at = now() - timedelta(seconds=1)
     await tick_workflows()
+
+
+async def test_auto_drafts_continue_without_approving_wordpress_changes(api):
+    _, _, headers = await signup(api)
+    site = await website(api, headers)
+    response = await api.post(
+        "/api/v1/workflows",
+        params={"website_id": site},
+        headers=headers,
+        json={
+            "name": "Autonomous drafts",
+            "goal": "Build content",
+            "interval_days": 7,
+            "run_audit": False,
+            "approval_policy": "drafts",
+        },
+    )
+    assert response.status_code == 201, response.text
+    workflow_id = response.json()["id"]
+    endpoint = f"/api/v1/workflows/{workflow_id}/runs"
+    await tick_workflows()
+    run = (await api.get(endpoint, headers=headers)).json()["items"][0]
+    assert run["state"] == "strategy"
+    busy = await api.patch(
+        f"/api/v1/workflows/{workflow_id}",
+        headers=headers,
+        json={"approval_policy": "review"},
+    )
+    assert busy.status_code == 409
+    async with session_factory()() as db, db.begin():
+        task = await db.get(Task, UUID(run["strategy_task_id"]))
+        strategy = await StrategyRepository(db).create(
+            workspace_id=task.workspace_id,
+            website_id=task.website_id,
+            task_id=task.id,
+            goal="Build content",
+            audience="",
+            timeframe_days=7,
+            summary="Prepare two new drafts; existing page needs review",
+            source_report_ids=[],
+        )
+        for position, (title, kind, target) in enumerate(
+            [
+                ("New article", "article", None),
+                ("New page", "about", None),
+                ("Existing", "custom", 77),
+            ]
+        ):
+            await StrategyItemRepository(db).create(
+                workspace_id=task.workspace_id,
+                strategy_id=strategy.id,
+                position=position,
+                title=title,
+                keyword="test",
+                objective="Teach",
+                rationale="Relevant",
+                brief="Prepare draft",
+                priority="high",
+                source_report_ids=[],
+                content_type=kind,
+                target_collection="pages" if target else None,
+                target_remote_id=target,
+            )
+        task.state = "completed"
+        task.result = {"strategy_id": str(strategy.id)}
+        row = await db.get(WorkflowRun, UUID(run["id"]))
+        row.next_check_at = now() - timedelta(seconds=1)
+    await tick_workflows()
+    run = (await api.get(endpoint, headers=headers)).json()["items"][0]
+    assert run["state"] == "content"
+    assert len(run["content_task_ids"]) == 2
+    assert run["report"]["pending_titles"] == ["Existing"]
+    async with session_factory()() as db, db.begin():
+        for identifier in run["content_task_ids"]:
+            task = await db.get(Task, UUID(identifier))
+            assert task.payload["action"] == "generate_content"
+            assert task.payload["parameters"]["status"] == "draft"
+            assert task.mode == "review"
+            task.state = "completed"
+        row = await db.get(WorkflowRun, UUID(run["id"]))
+        row.next_check_at = now() - timedelta(seconds=1)
+        workflow = await db.get(Workflow, UUID(workflow_id))
+        row.scheduled_for = now() - timedelta(days=7)
+        workflow.next_run_at = now() - timedelta(seconds=1)
+    await tick_workflows()
+    report = (await api.get(endpoint, headers=headers)).json()["items"][0]
+    assert report["state"] == "completed"
+    assert report["report"]["drafts_completed"] == 2
+    assert report["report"]["next_action"] == "review_remaining"
+    changed = await api.patch(
+        f"/api/v1/workflows/{workflow_id}",
+        headers=headers,
+        json={"approval_policy": "review"},
+    )
+    assert (
+        changed.status_code == 200
+        and changed.json()["configuration"]["approval_policy"] == "review"
+    )
+    await tick_workflows()
+    next_run = (await api.get(endpoint, headers=headers)).json()["items"][0]
+    assert next_run["id"] != run["id"]
+    async with session_factory()() as db:
+        task = await db.get(Task, UUID(next_run["strategy_task_id"]))
+        assert task.payload["parameters"]["previous_strategy_id"] == run["strategy_id"]

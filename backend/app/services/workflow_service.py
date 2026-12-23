@@ -3,10 +3,14 @@ from uuid import UUID
 
 from app.core.database import session_factory
 from app.core.security import now
-from app.entities import Agent, Task, Website, Workflow, WorkflowRun
+from app.entities import Agent, ContentStrategy, Task, Website, Workflow, WorkflowRun
 from app.exceptions.domain import AppError
 from app.repositories.agent_repository import AgentRepository
-from app.repositories.strategy_repository import StrategyRepository
+from app.repositories.growth_repository import GrowthReportRepository
+from app.repositories.strategy_repository import (
+    StrategyItemRepository,
+    StrategyRepository,
+)
 from app.repositories.workflow_repository import (
     TERMINAL,
     WorkflowRepository,
@@ -47,7 +51,70 @@ async def run_view(db, row):
         if identifier
     ]
     ids += [UUID(value) for value in row.content_task_ids]
-    states = await WorkflowRunRepository(db).task_states(row.workspace_id, ids)
+    tasks = await WorkflowRunRepository(db).task_details(row.workspace_id, ids)
+    states = {identifier: task.state for identifier, task in tasks.items()}
+    plan = (
+        await scoped(db, ContentStrategy, row.workspace_id, row.strategy_id)
+        if row.strategy_id
+        else None
+    )
+    items = (
+        await StrategyItemRepository(db).items(row.workspace_id, plan.id)
+        if plan
+        else []
+    )
+    content_states = [states.get(identifier) for identifier in row.content_task_ids]
+    audit_result = tasks.get(str(row.audit_task_id))
+    audit_summary = audit_result.result.get("seo_audit", {}) if audit_result else {}
+    growth_task = tasks.get(str(row.growth_task_id))
+    growth = (
+        await GrowthReportRepository(db).for_task(
+            row.workspace_id, growth_task.website_id, growth_task.id
+        )
+        if growth_task and growth_task.state == "completed"
+        else None
+    )
+    strategy_task = tasks.get(str(row.strategy_task_id))
+    previous = (
+        strategy_task.payload.get("parameters", {}).get("previous_strategy_id")
+        if strategy_task
+        else None
+    )
+    pending = [item.title for item in items if not item.task_id]
+    next_action = (
+        "fix_error"
+        if row.state == "failed"
+        else "review_proposals"
+        if row.state == "review"
+        else "review_changes"
+        if "waiting_for_approval" in content_states
+        else "review_remaining"
+        if row.state == "completed" and pending
+        else "finished"
+        if row.state == "completed"
+        else "running"
+    )
+    report = {
+        "planned": len(items),
+        "assigned": len(row.content_task_ids),
+        "completed": content_states.count("completed"),
+        "failed": content_states.count("failed") + content_states.count("cancelled"),
+        "awaiting_approval": content_states.count("waiting_for_approval"),
+        "drafts_completed": sum(
+            task.state == "completed"
+            and task.payload.get("action") == "generate_content"
+            for identifier, task in tasks.items()
+            if identifier in row.content_task_ids
+        ),
+        "pending_titles": pending,
+        "strategy_summary": plan.summary if plan else None,
+        "previous_strategy_id": previous,
+        "audited_pages": audit_summary.get("total"),
+        "growth_checked": bool(growth),
+        "growth_period": [growth.period_start, growth.period_end] if growth else None,
+        "growth_findings": growth.findings[:5] if growth else [],
+        "next_action": next_action,
+    }
     return {
         **{
             field: getattr(row, field)
@@ -66,6 +133,7 @@ async def run_view(db, row):
             )
         },
         "task_states": states,
+        "report": report,
     }
 
 
@@ -101,7 +169,11 @@ async def run_scope(db, workflow):
 
 async def start_strategy(db, workflow, run, scope):
     config = workflow.configuration
+    previous = await WorkflowRunRepository(db).previous_strategy(
+        workflow.workspace_id, workflow.id, run.scheduled_for
+    )
     args = StrategyInput(
+        previous_strategy_id=previous,
         audit_task_id=run.audit_task_id,
         growth_task_id=run.growth_task_id,
         goal=config["goal"],
@@ -217,6 +289,25 @@ async def advance(db, workflow, run, current):
                     return
                 run.strategy_id = UUID(strategy_id)
                 run.state = "review"
+                if workflow.configuration.get("approval_policy") == "drafts":
+                    service = ContentStrategyService(StrategyRepository(db))
+                    detail = await service.detail(scope, run.strategy_id)
+                    # Standing permission authorizes only local new-content drafts.
+                    eligible = [
+                        item["id"]
+                        for item in detail["items"]
+                        if not item["target_remote_id"] and not item["task_id"]
+                    ]
+                    if eligible:
+                        detail = await service.approve(
+                            scope, run.strategy_id, eligible, local_only=True
+                        )
+                    run.content_task_ids = [
+                        str(item["task_id"])
+                        for item in detail["items"]
+                        if item["task_id"]
+                    ]
+                    run.state = "content" if run.content_task_ids else "completed"
     elif run.state == "review":
         detail = await ContentStrategyService(StrategyRepository(db)).detail(
             scope, run.strategy_id
@@ -309,7 +400,7 @@ class WorkflowService:
                 if (
                     previous.website_id != website_id
                     or previous.name != body.name
-                    or previous.configuration != config
+                    or {"approval_policy": "review", **previous.configuration} != config
                     or previous.interval_days != body.interval_days
                 ):
                     raise AppError(
@@ -345,11 +436,33 @@ class WorkflowService:
             "limit": limit,
         }
 
-    async def set_active(self, scope, workflow_id, active):
+    async def set_active(self, scope, workflow_id, active, approval_policy=None):
         scope.require("manager")
         row = await scoped(
             self.db, Workflow, scope.workspace_id, workflow_id, lock=True
         )
+        if approval_policy is not None:
+            if await WorkflowRunRepository(self.db).has_open_run(
+                scope.workspace_id, workflow_id
+            ):
+                raise AppError(
+                    409,
+                    "workflow_policy_busy",
+                    "Finish the current run before changing approval policy.",
+                )
+            row.configuration = {
+                **row.configuration,
+                "approval_policy": approval_policy,
+            }
+            audit(
+                self.db,
+                scope,
+                "workflow.policy_changed",
+                workflow_id=str(row.id),
+                policy=approval_policy,
+            )
+        if active is None:
+            return workflow_view(row)
         if active and row.next_run_at is None:
             if row.interval_days == 0:
                 raise AppError(

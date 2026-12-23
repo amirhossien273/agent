@@ -41,3 +41,26 @@ automatic readiness assessment and latest available report.
 
 Upgrade to Alembic revision `0007_workflows`, restart API and worker, then restart
 frontend. The worker must be running for automatic schedules to progress.
+
+## Continuous management (Arco)
+
+New and existing recurring workflows can use one of two explicit approval
+policies. Existing definitions without the field keep manual review.
+
+- `review`: approve strategy proposals before content production, as before.
+- `drafts`: automatically prepare **local-only** drafts for new articles and
+  pages after the strategy completes. Existing WordPress revision proposals
+  remain unassigned for human review; no automatic WordPress write or publish
+  step is queued. The run can finish and the next cycle can proceed. Permission
+  is checked again by the worker. Change the policy only between active runs.
+
+Each subsequent run passes the immediately preceding persisted strategy and
+its proposal/task outcomes to the strategist. Existing local titles and exact
+previously assigned new-content titles are suppressed, without claiming semantic
+deduplication or fresh analytics on an old upload. A unified run report is
+derived from persisted tasks, plan, and growth report: pages checked, proposals,
+assigned work, completed drafts, errors, remaining proposals and next action.
+The dashboard shows the latest run of the newest workflow for the active site;
+the manager page retains paginated history. CSV periods are reported explicitly.
+No new migration is needed for these additions; configuration and outcomes use
+the existing workflow/task/strategy records.

@@ -10,7 +10,12 @@ import { AgentAvatar } from '@/components/agents/AgentCharacter'
 import { MaterialSymbol } from '@/components/ui/MaterialSymbol'
 import { Button } from '@/components/ui/Button'
 import { Wizard, WizardReview } from '@/components/wizard/Wizard'
-import { useCreateWorkflowMutation, useGetWorkflowsQuery } from '@/api/workflowApi'
+import { WorkflowRunReport } from './WorkflowRunReport'
+import {
+  useCreateWorkflowMutation,
+  useGetWorkflowsQuery,
+  useGetWorkflowRunsQuery,
+} from '@/api/workflowApi'
 import { usePermissions } from '@/hooks/usePermissions'
 import { routes } from '@/constants/routes'
 
@@ -24,6 +29,7 @@ const schema = z.object({
   mode: z.enum(['launch', 'visibility', 'customers']),
   interval: z.union([z.literal(0), z.literal(7), z.literal(30)]),
   runAudit: z.boolean(),
+  approvalPolicy: z.enum(['review', 'drafts']),
   collection: z.enum(['pages', 'posts']),
 })
 
@@ -42,7 +48,14 @@ export function ArcoFirstWizard({ site, onCreated, onSkip }) {
   const copy = useCopy()
   const form = useForm({
     resolver: zodResolver(schema),
-    defaultValues: { goal: '', mode: '', interval: 0, runAudit: false, collection: 'pages' },
+    defaultValues: {
+      goal: '',
+      mode: '',
+      interval: 0,
+      runAudit: false,
+      collection: 'pages',
+      approvalPolicy: 'review',
+    },
   })
   const values = useWatch({ control: form.control })
   const [create, result] = useCreateWorkflowMutation()
@@ -88,6 +101,7 @@ export function ArcoFirstWizard({ site, onCreated, onSkip }) {
           run_audit: body.runAudit,
           collection: body.collection,
           run_growth: false,
+          approval_policy: body.approvalPolicy,
           item_count: 5,
           start_at: null,
         },
@@ -102,7 +116,10 @@ export function ArcoFirstWizard({ site, onCreated, onSkip }) {
   const plan = [
     ...(values.runAudit ? [['seoAgent', 'arco_step_seo']] : []),
     ['strategyAgent', 'arco_step_strategy'],
-    ['assistant', 'arco_step_content'],
+    [
+      'assistant',
+      values.approvalPolicy === 'drafts' ? 'arco_step_content_auto' : 'arco_step_content',
+    ],
   ]
   const stageList = (
     <ol className="arco-plan-list">
@@ -198,16 +215,35 @@ export function ArcoFirstWizard({ site, onCreated, onSkip }) {
                 </>
               )}
               {index === 2 && (
-                <div className="seo-choice-grid">
-                  {[0, 7, 30].map((n) => (
+                <div className="stack">
+                  <div className="seo-choice-grid">
+                    {[0, 7, 30].map((n) => (
+                      <Choice
+                        key={n}
+                        selected={values.interval === n}
+                        icon="calendar_month"
+                        title={copy('workflow_every_' + n)}
+                        onClick={() => form.setValue('interval', n)}
+                      />
+                    ))}
+                  </div>
+                  <h3>{copy('workflow_policy_question')}</h3>
+                  <div className="seo-choice-grid">
                     <Choice
-                      key={n}
-                      selected={values.interval === n}
-                      icon="calendar_month"
-                      title={copy('workflow_every_' + n)}
-                      onClick={() => form.setValue('interval', n)}
+                      selected={values.approvalPolicy === 'review'}
+                      icon="fact_check"
+                      title={copy('workflow_policy_review')}
+                      description={copy('workflow_policy_review_help')}
+                      onClick={() => form.setValue('approvalPolicy', 'review')}
                     />
-                  ))}
+                    <Choice
+                      selected={values.approvalPolicy === 'drafts'}
+                      icon="auto_awesome"
+                      title={copy('workflow_policy_drafts')}
+                      description={copy('workflow_policy_drafts_help')}
+                      onClick={() => form.setValue('approvalPolicy', 'drafts')}
+                    />
+                  </div>
                 </div>
               )}
               {index === 3 && (
@@ -219,6 +255,10 @@ export function ArcoFirstWizard({ site, onCreated, onSkip }) {
                       [copy('workflow_name'), copy('arco_workflow_' + values.mode)],
                       [copy('workflow_schedule'), copy('workflow_every_' + values.interval)],
                       [copy('strategy_count'), '5'],
+                      [
+                        copy('workflow_policy_question'),
+                        copy('workflow_policy_' + values.approvalPolicy),
+                      ],
                       ...(values.runAudit
                         ? [
                             [
@@ -234,13 +274,47 @@ export function ArcoFirstWizard({ site, onCreated, onSkip }) {
                     ]}
                   />
                   {stageList}
-                  <p>{copy('workflow_review_help')}</p>
+                  <p>
+                    {copy(
+                      values.approvalPolicy === 'drafts'
+                        ? 'workflow_policy_drafts_help'
+                        : 'workflow_review_help',
+                    )}
+                  </p>
                 </>
               )}
             </div>
           )}
         </Wizard>
       </div>
+    </section>
+  )
+}
+
+function LatestArcoReport({ workflow }) {
+  const copy = useCopy()
+  const query = useGetWorkflowRunsQuery(
+    { id: workflow.id, page: 1, limit: 1 },
+    { pollingInterval: 30000 },
+  )
+  const run = query.currentData?.items?.[0]
+  return (
+    <section className="card stack">
+      <div className="split">
+        <h2>
+          {copy('workflow_report_title')} · {workflow.name}
+        </h2>
+        <Link className="secondary" href={routes.workflows}>
+          {copy('arco_track')}
+        </Link>
+      </div>
+      {workflow.active && workflow.next_run_at && (
+        <p className="muted">
+          {copy('workflow_next')}: {new Date(workflow.next_run_at).toLocaleString()}
+        </p>
+      )}
+      {query.isError && <p role="alert">{copy('workflow_connection_error')}</p>}
+      {run ? <WorkflowRunReport run={run} /> : <p>{copy('workflow_pending')}</p>}
     </section>
   )
 }
@@ -300,6 +374,8 @@ export function ArcoStart({ site, initiallyOpen = false, onSkip }) {
           {copy('arco_skip')}
         </Button>
       </section>
+    ) : query.currentData.items?.[0] ? (
+      <LatestArcoReport workflow={query.currentData.items[0]} />
     ) : null
   if (open) return <ArcoFirstWizard site={site} onCreated={setCreated} onSkip={skip} />
   return (

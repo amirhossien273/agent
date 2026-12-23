@@ -12,6 +12,7 @@ jest.mock('@/hooks/usePermissions', () => ({ usePermissions: () => ({ can: () =>
 jest.mock('@/api/workflowApi', () => ({
   useGetWorkflowsQuery: (...args) => mockList(...args),
   useCreateWorkflowMutation: () => [mockCreate, {}],
+  useGetWorkflowRunsQuery: () => ({ currentData: { items: [] } }),
 }))
 const site = { id: 'site-a', name: 'New site', connection_status: 'connected' }
 beforeEach(() => {
@@ -75,6 +76,7 @@ test('dashboard offers editable SEO plan for a connected site, with weekly recom
     'true',
   )
   await user.click(screen.getByRole('button', { name: 'workflow_every_0' }))
+  await user.click(screen.getByRole('button', { name: /workflow_policy_drafts/ }))
   await next(user)
   await user.click(screen.getByRole('button', { name: 'arco_confirm' }))
   await waitFor(() =>
@@ -84,6 +86,7 @@ test('dashboard offers editable SEO plan for a connected site, with weekly recom
           run_audit: true,
           interval_days: 0,
           goal: 'Improve landing pages',
+          approval_policy: 'drafts',
         }),
       }),
     ),

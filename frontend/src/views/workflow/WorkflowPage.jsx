@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { Component, useState, useRef } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
+import { WorkflowRunReport } from '@/components/workflows/WorkflowRunReport'
 import { AgentHeading } from '@/components/agents/AgentCharacter'
 import { useCopy } from '@/i18n/useCopy'
 import { useWebsiteContext } from '@/hooks/useWebsiteContext'
@@ -34,6 +35,7 @@ function workflowError(error, copy) {
   ) {
     return copy('workflow_wordpress_error')
   }
+  if (code === 'workflow_policy_busy') return copy('workflow_policy_busy')
   if (
     code === 'api_unavailable' ||
     ['FETCH_ERROR', 'TIMEOUT_ERROR', 'PARSING_ERROR'].includes(error?.status)
@@ -88,6 +90,7 @@ function WorkflowWizard({ site, onCreated }) {
       audience: '',
       interval_days: 0,
       start_at: '',
+      approval_policy: 'review',
       run_audit: true,
       run_growth: false,
       growth_days: 28,
@@ -250,7 +253,20 @@ function WorkflowWizard({ site, onCreated }) {
                   ))}
                 </select>
               </label>
-              <p>{copy('workflow_review_help')}</p>
+              <label>
+                {copy('workflow_policy_question')}
+                <select {...form.register('approval_policy')}>
+                  <option value="review">{copy('workflow_policy_review')}</option>
+                  <option value="drafts">{copy('workflow_policy_drafts')}</option>
+                </select>
+              </label>
+              <p>
+                {copy(
+                  values.approval_policy === 'drafts'
+                    ? 'workflow_policy_drafts_help'
+                    : 'workflow_review_help',
+                )}
+              </p>
             </div>
           ) : (
             <WizardReview
@@ -265,7 +281,18 @@ function WorkflowWizard({ site, onCreated }) {
                 ],
                 [copy('strategy_count'), values.item_count],
                 [copy('growth_agent'), values.run_growth ? copy('workflow_growth_enabled') : '—'],
-                [copy('workflow_review_proposals'), copy('workflow_review_help')],
+                [
+                  copy('workflow_policy_question'),
+                  copy('workflow_policy_' + values.approval_policy),
+                ],
+                [
+                  copy('workflow_review_proposals'),
+                  copy(
+                    values.approval_policy === 'drafts'
+                      ? 'workflow_policy_drafts_help'
+                      : 'workflow_review_help',
+                  ),
+                ],
               ]}
             />
           )
@@ -359,6 +386,7 @@ function WorkflowRuns({ id, site, canReview }) {
             <strong>{copy('workflow_state_' + run.state)}</strong>
             <span>{new Date(run.scheduled_for).toLocaleString()}</span>
           </div>
+          <WorkflowRunReport run={run} />
           {run.error && <p role="alert">{run.error}</p>}
           {run.audit_task_id && (
             <p>
@@ -404,6 +432,38 @@ function WorkflowRuns({ id, site, canReview }) {
   )
 }
 
+function PolicyEditor({ workflow, patch, busy }) {
+  const copy = useCopy()
+  const current = workflow.configuration.approval_policy || 'review'
+  const [policy, setPolicy] = useState(current)
+  return (
+    <details>
+      <summary>{copy('workflow_policy_change')}</summary>
+      <div className="stack">
+        <label>
+          {copy('workflow_policy_question')}
+          <select value={policy} onChange={(e) => setPolicy(e.target.value)}>
+            <option value="review">{copy('workflow_policy_review')}</option>
+            <option value="drafts">{copy('workflow_policy_drafts')}</option>
+          </select>
+        </label>
+        <p>
+          {copy(
+            policy === 'drafts' ? 'workflow_policy_drafts_help' : 'workflow_policy_review_help',
+          )}
+        </p>
+        <Button
+          type="button"
+          disabled={busy || policy === current}
+          onClick={() => patch({ id: workflow.id, approvalPolicy: policy })}
+        >
+          {copy('workflow_policy_save')}
+        </Button>
+      </div>
+    </details>
+  )
+}
+
 function WorkflowWorkspace({ site }) {
   const copy = useCopy()
   const { can } = usePermissions()
@@ -445,6 +505,12 @@ function WorkflowWorkspace({ site }) {
             </span>
           </div>
           <p>{workflow.configuration.goal}</p>
+          <div className="split">
+            <span>
+              {copy('workflow_policy_' + (workflow.configuration.approval_policy || 'review'))}
+            </span>
+            {manager && <PolicyEditor workflow={workflow} patch={patch} busy={result.isLoading} />}
+          </div>
           {workflow.next_run_at && (
             <p>
               {copy('workflow_next')}: {new Date(workflow.next_run_at).toLocaleString()}

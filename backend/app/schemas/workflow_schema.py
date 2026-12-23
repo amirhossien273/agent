@@ -20,6 +20,7 @@ class WorkflowInput(BaseModel):
     interval_days: Literal[0, 1, 7, 30] = 0
     start_at: AwareDatetime | None = None
     item_count: int = Field(5, ge=1, le=12)
+    approval_policy: Literal["review", "drafts"] = "review"
     run_audit: bool = True
     run_growth: bool = False
     growth_days: int = Field(28, ge=7, le=90)
@@ -28,7 +29,8 @@ class WorkflowInput(BaseModel):
 
 class WorkflowPatch(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    active: bool
+    active: bool | None = None
+    approval_policy: Literal["review", "drafts"] | None = None
 
 
 class WorkflowApprove(BaseModel):
@@ -61,3 +63,4 @@ class WorkflowRunResponse(ResponseSchema):
     error: str | None
     created_at: ResponseTimestamp
     task_states: dict[str, str] = Field(default_factory=dict)
+    report: dict = Field(default_factory=dict)

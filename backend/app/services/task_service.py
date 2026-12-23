@@ -359,7 +359,10 @@ async def create_task(
         from pydantic import ValidationError
 
         from app.schemas.strategy_schema import StrategyInput
-        from app.services.content_strategy_service import validate_audit
+        from app.services.content_strategy_service import (
+            previous_strategy_context,
+            validate_audit,
+        )
 
         try:
             args = StrategyInput.model_validate(body.parameters)
@@ -367,6 +370,10 @@ async def create_task(
             raise AppError(
                 422, "invalid_strategy", "Check the strategy input."
             ) from error
+        if args.previous_strategy_id:
+            await previous_strategy_context(
+                db, scope.workspace_id, site.id, args.previous_strategy_id
+            )
         if args.audit_task_id is not None:
             await validate_audit(db, scope.workspace_id, site.id, args.audit_task_id)
         if args.growth_task_id:

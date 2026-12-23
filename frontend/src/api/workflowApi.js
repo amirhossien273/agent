@@ -25,10 +25,13 @@ export const workflowApi = baseApi.injectEndpoints({
       invalidatesTags: ['Workflow', 'Agent', 'Task'],
     }),
     patchWorkflow: builder.mutation({
-      query: ({ id, active }) => ({
+      query: ({ id, active, approvalPolicy }) => ({
         url: '/workflows/' + encodeURIComponent(id),
         method: 'PATCH',
-        body: { active },
+        body: {
+          ...(active !== undefined ? { active } : {}),
+          ...(approvalPolicy ? { approval_policy: approvalPolicy } : {}),
+        },
       }),
       invalidatesTags: ['Workflow'],
     }),

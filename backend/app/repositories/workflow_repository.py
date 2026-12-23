@@ -67,12 +67,49 @@ class WorkflowRunRepository(BaseRepository[WorkflowRun]):
             limit,
         )
 
+    async def has_open_run(self, workspace_id, workflow_id):
+        return bool(
+            await self.session.scalar(
+                select(
+                    exists().where(
+                        WorkflowRun.workspace_id == workspace_id,
+                        WorkflowRun.workflow_id == workflow_id,
+                        WorkflowRun.state.not_in(TERMINAL),
+                    )
+                )
+            )
+        )
+
+    async def previous_strategy(self, workspace_id, workflow_id, scheduled_for):
+        return await self.session.scalar(
+            select(WorkflowRun.strategy_id)
+            .where(
+                WorkflowRun.workspace_id == workspace_id,
+                WorkflowRun.workflow_id == workflow_id,
+                WorkflowRun.scheduled_for < scheduled_for,
+                WorkflowRun.strategy_id.is_not(None),
+                WorkflowRun.state.in_(TERMINAL),
+            )
+            .order_by(WorkflowRun.scheduled_for.desc(), WorkflowRun.id)
+            .limit(1)
+        )
+
+    async def task_details(self, workspace_id, ids):
+        if not ids:
+            return {}
+        rows = await self.get_all(
+            select(Task).where(Task.workspace_id == workspace_id, Task.id.in_(ids))
+        )
+        return {str(row.id): row for row in rows}
+
     async def next_check(self, current):
         await lock_sqlite_writes(self.session)
         return await self.session.scalar(
             self.query()
             .where(
-                WorkflowRun.state.in_(["audit", "growth", "strategy", "content", "review"]),
+                WorkflowRun.state.in_(
+                    ["audit", "growth", "strategy", "content", "review"]
+                ),
                 WorkflowRun.next_check_at <= current,
             )
             .order_by(WorkflowRun.next_check_at, WorkflowRun.id)

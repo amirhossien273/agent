@@ -184,7 +184,38 @@ async def test_strategy_approval_and_scope(api, monkeypatch):
     async with session_factory()() as db, db.begin():
         task = await db.get(Task, UUID(draft_id))
         assert task.payload["parameters"]["status"] == "draft"
-        task.state = "cancelled"
+        task.state = "completed"
+
+    # A previous plan on the same site provides evidence, while an unrelated
+    # website cannot pass an earlier strategy as context. The same title is
+    # not reissued as a new task after completed work.
+    rejected = await api.post(
+        "/api/v1/strategies",
+        params={"website_id": other_site},
+        headers=headers,
+        json={"goal": "Continue", "previous_strategy_id": plan_id},
+    )
+    assert rejected.status_code == 404
+    following = await api.post(
+        "/api/v1/strategies",
+        params={"website_id": site},
+        headers=headers,
+        json={"goal": "Continue", "previous_strategy_id": plan_id},
+    )
+    assert following.status_code == 201, following.text
+    lease = await claim("strategy-continuity")
+    assert lease[0] == UUID(following.json()["id"])
+    await AgentEngine().run(*lease)
+    detail = (
+        await api.get("/api/v1/tasks/" + following.json()["id"], headers=headers)
+    ).json()
+    assert detail["state"] == "completed", detail
+    plan = (
+        await api.get(
+            "/api/v1/strategies/" + detail["result"]["strategy_id"], headers=headers
+        )
+    ).json()
+    assert plan["items"] == []
 
 
 async def test_new_site_without_audit_proposes_pages_and_review_tasks(api, monkeypatch):
