@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 export const agentSchema = z.object({
+  kind: z.enum(['content', 'seo']).default('content'),
   name: z.string().trim().min(1).max(160),
   instructions: z.string().max(8000),
   allowed_tools: z.string().max(4000),

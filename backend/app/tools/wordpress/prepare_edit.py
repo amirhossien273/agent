@@ -4,9 +4,11 @@ from typing import Annotated, Literal
 
 from pydantic import Field, ValidationError
 
+from app.entities import Agent
 from app.exceptions.domain import AppError
 from app.integrations.wordpress.schemas import EditableWordPressRecord
 from app.repositories.content_repository import ContentRepository
+from app.services.access import scoped
 from app.tools.base import BaseTool
 from app.tools.content.rewrite_wordpress import rewrite_wordpress
 from app.tools.context import ToolContext
@@ -124,8 +126,15 @@ async def prepare_edit(ctx: ToolContext, args: PrepareEditInput) -> dict:
         )
 
     language = ctx.site.language
+    instructions = args.instructions
+    if ctx.task.payload["action"] == "seo_remediation" and ctx.task.agent_id:
+        agent = await scoped(ctx.db, Agent, ctx.site.workspace_id, ctx.task.agent_id)
+        instructions += (
+            "\nContent agent preferences (only within the approved scope): "
+            + agent.instructions
+        )
     proposal = await rewrite_wordpress(
-        await ctx.ai(), record, args.instructions, await ctx.brand(), language
+        await ctx.ai(), record, instructions, await ctx.brand(), language
     )
     change = proposal["changes"]
     title = change.get("title", record.title.raw) or f"WordPress #{record.id}"

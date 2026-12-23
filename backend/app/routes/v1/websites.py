@@ -9,6 +9,7 @@ from app.dependencies.request import (
 )
 from app.schemas.filters import WebsiteFilter
 from app.schemas.responses import PageResponse
+from app.schemas.seo_schema import SEOChecklistInput
 from app.schemas.website_schema import (
     BrandInput,
     NewWebsite,
@@ -84,6 +85,16 @@ async def put_brand(
     scope: CurrentScope,
 ) -> dict:
     return await controller.put_brand(site_id, body, scope)
+
+
+@router.put("/{site_id}/seo-criteria", response_model=SEOChecklistInput)
+async def put_seo_criteria(
+    site_id: UUID,
+    body: SEOChecklistInput,
+    controller: WebsiteControllerDep,
+    scope: CurrentScope,
+) -> dict:
+    return await controller.put_seo_criteria(site_id, body, scope)
 
 
 @router.get("/{site_id}/{collection}", response_model=RemoteCollectionResponse)

@@ -20,6 +20,7 @@ export function AgentForm({ agent, onSaved }) {
   const form = useForm({
     resolver: zodResolver(agentSchema),
     defaultValues: {
+      kind: agent?.kind || 'content',
       name: agent?.name || '',
       instructions: agent?.instructions || '',
       allowed_tools: agent?.allowed_tools?.join(', ') || '',
@@ -40,7 +41,12 @@ export function AgentForm({ agent, onSaved }) {
     <form
       className="card"
       onSubmit={handleSubmit(async (values) => {
-        const body = { ...values, allowed_tools: commaList(values.allowed_tools) }
+        const { kind, ...rest } = values
+        const body = {
+          ...rest,
+          ...(!agent ? { kind } : {}),
+          allowed_tools: commaList(values.allowed_tools),
+        }
         const result = await action.run(
           () =>
             agent
@@ -60,6 +66,15 @@ export function AgentForm({ agent, onSaved }) {
         {copy('name')}
         <input required {...register('name')} />
       </label>
+      {!agent && (
+        <label>
+          {copy('agent_kind')}
+          <select {...register('kind')}>
+            <option value="content">{copy('content_agent')}</option>
+            <option value="seo">{copy('seo_agent')}</option>
+          </select>
+        </label>
+      )}
       <label>
         {copy('instructions')}
         <textarea dir="auto" {...register('instructions')} />

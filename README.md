@@ -77,3 +77,24 @@ Run `npm run build` and `npm run start -- --hostname 127.0.0.1 --port 3000` for 
 From `backend` run `python -m pytest` and `python -m ruff check`. The default integration suite uses a temporary SQLite file. Set `TEST_DATABASE_URL` to a disposable PostgreSQL database to run the same database tests there. The PostgreSQL tests create and remove their own isolated schema. Tests use mock WordPress and AI endpoints.
 
 From `frontend` run `npm run lint`, `npm run test`, and `npm run build`.
+
+## SEO audit agent
+
+Open **SEO** for the selected website and create a read-only SEO agent (workspace manager),
+or create an agent with `kind: "seo"` and the `audit_website_seo` tool. Run the existing
+Alembic upgrade before using the feature. Existing agents remain content agents.
+
+Choose a published WordPress page or post, or audit all published items of the chosen type
+(the worker follows WordPress pagination). Ten built-in checks cover technical and semantic SEO;
+save up to ten unique expert criteria per website; they are automatically snapshotted for each run. Results distinguish passed, failed and unknown
+checks, with evidence and recommendations. SEO metadata and target keywords that WordPress
+does not expose are marked unknown rather than invented. Semantic checks use the configured
+AI provider and consume its normal budget. Bulk runs inventory published IDs using pagination, then analyze batches of five. Each batch commits independently; the worker resumes from its saved cursor, with normal cancellation and retry handling. Removed or unpublished items are reported as unknown rather than silently skipped.
+
+Results are stored in independent, workspace-scoped seo_audit_reports records (one per WordPress item per audit), linked to the Website and Task. Reopen or compare them from SEO history.
+A workspace manager selects failed checks for a page and a separate, enabled content agent.
+The server creates a review-mode remediation task tied to the source audit, with an explicit
+WordPress record ID. It prepares a revision but cannot write to WordPress until the manager
+approves the existing preview workflow. Unsupported changes (such as a URL migration or
+page-builder-specific edits) may require manual work; the content editor's revision safeguards
+are unchanged. Re-run the audit after applying changes to compare the criteria.

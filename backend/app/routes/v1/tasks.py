@@ -11,6 +11,7 @@ from app.dependencies.request import (
 )
 from app.schemas.filters import TaskFilter
 from app.schemas.responses import PageResponse
+from app.schemas.seo_schema import SEOHandoffInput, SEOReportResponse
 from app.schemas.task_schema import (
     SelectTargetInput,
     TaskInput,
@@ -35,6 +36,7 @@ async def tasks(
         filters.page,
         filters.limit,
         filters.sort,
+        filters.action,
     )
 
 
@@ -77,6 +79,33 @@ async def select_target(
     scope: CurrentScope,
 ) -> dict:
     return await controller.select_target(task_id, body.remote_id, scope)
+
+
+@router.get("/{task_id}/seo-reports", response_model=PageResponse[SEOReportResponse])
+async def seo_reports(
+    task_id: UUID,
+    controller: TaskControllerDep,
+    scope: CurrentScope,
+    page: Annotated[int, Query(ge=1)] = 1,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    remote_ids: Annotated[
+        str | None, Query(pattern=r"^[0-9]+(?:,[0-9]+)*$", max_length=2000)
+    ] = None,
+) -> dict:
+    identifiers = (
+        [int(value) for value in remote_ids.split(",")] if remote_ids else None
+    )
+    return await controller.seo_reports(task_id, scope, page, limit, identifiers)
+
+
+@router.post("/{task_id}/seo-handoff", status_code=202, response_model=TaskResponse)
+async def seo_handoff(
+    task_id: UUID,
+    body: SEOHandoffInput,
+    controller: TaskControllerDep,
+    scope: CurrentScope,
+) -> dict:
+    return await controller.seo_handoff(task_id, body, scope)
 
 
 @router.post("/{task_id}/{action}", response_model=TaskResponse)

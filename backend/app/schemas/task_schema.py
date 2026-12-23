@@ -15,6 +15,8 @@ class TaskInput(BaseModel):
     instruction: str = Field("", max_length=8000)
     action: Literal[
         "agent",
+        "seo_audit",
+        "seo_remediation",
         "generate_content",
         "create_post",
         "create_page",
@@ -48,13 +50,13 @@ class TaskSummaryResponse(ResponseSchema):
     updated_at: ResponseTimestamp
     available_at: ResponseTimestamp
     approved_by: UUID | None
+    action: str | None = None
 
 
 class TaskResponse(TaskSummaryResponse):
     plan: list
     result: dict
     instruction: str | None
-    action: str | None
 
 
 class ToolExecutionResponse(ResponseSchema):

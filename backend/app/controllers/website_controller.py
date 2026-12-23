@@ -3,6 +3,7 @@ from uuid import UUID
 
 from fastapi import Response
 
+from app.schemas.seo_schema import SEOChecklistInput
 from app.schemas.website_schema import BrandInput, NewWebsite, WebsiteInput
 from app.services.access import Scope
 from app.services.website_service import WebsiteService
@@ -35,6 +36,11 @@ class WebsiteController:
 
     async def test_connection(self, site_id: UUID, scope: Scope) -> dict:
         return await self.service.test_connection(site_id, scope)
+
+    async def put_seo_criteria(
+        self, site_id: UUID, body: SEOChecklistInput, scope: Scope
+    ) -> dict:
+        return await self.service.put_seo_criteria(site_id, body, scope)
 
     async def get_brand(self, site_id: UUID, scope: Scope) -> dict:
         return await self.service.get_brand(site_id, scope)

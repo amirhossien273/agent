@@ -68,6 +68,7 @@ class WebsiteResponse(ResponseSchema):
     last_connected_at: ResponseTimestamp | None
     capabilities: dict
     restrictions: dict
+    seo_criteria: list[str]
     provider_id: UUID | None
     created_at: ResponseTimestamp
     updated_at: ResponseTimestamp

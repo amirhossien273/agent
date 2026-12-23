@@ -45,14 +45,30 @@ class TaskRepository(BaseRepository[Task]):
         page: int,
         limit: int,
         sort: str,
+        action: str | None = None,
     ):
         query = self.query().where(Task.workspace_id == workspace_id)
         if state:
             query = query.where(Task.state == state)
         if website_id:
             query = query.where(Task.website_id == website_id)
+        if action:
+            query = query.where(Task.payload["action"].as_string() == action)
         order = Task.created_at.desc() if sort == "newest" else Task.created_at
         return await self.paginate(query.order_by(order, Task.id), page, limit)
+
+    async def seo_remediations(self, workspace_id: UUID, report_ids: list[str]):
+        if not report_ids:
+            return []
+        return await self.get_all(
+            self.query()
+            .where(
+                Task.workspace_id == workspace_id,
+                Task.payload["action"].as_string() == "seo_remediation",
+                Task.payload["parameters"]["seo_report_id"].as_string().in_(report_ids),
+            )
+            .order_by(Task.created_at.desc())
+        )
 
     async def steps(self, task_id: UUID):
         return (

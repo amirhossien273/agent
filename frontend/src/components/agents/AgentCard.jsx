@@ -30,10 +30,10 @@ export function AgentCard({ agent }) {
         <div>
           <Link
             className="secondary"
-            href={routes.chat}
-            onClick={() => dispatch(agentSelected(agent.id))}
+            href={agent.kind === 'seo' ? routes.seo : routes.chat}
+            onClick={() => agent.kind !== 'seo' && dispatch(agentSelected(agent.id))}
           >
-            {copy('start_conversation')}
+            {copy(agent.kind === 'seo' ? 'seo_audit' : 'start_conversation')}
           </Link>
         </div>
       )}

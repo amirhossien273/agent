@@ -54,6 +54,14 @@ class ExecutionPolicy:
 
     def authorize(self, tool: BaseTool) -> None:
         self.scope.require(tool.permission)
+        if self.agent and self.agent.kind == "seo" and tool.policy != "read":
+            raise AppError(
+                403, "tool_blocked", "SEO agents may only use read-only tools."
+            )
+        if tool.name == "audit_website_seo" and (
+            not self.agent or self.agent.kind != "seo"
+        ):
+            raise AppError(403, "seo_agent_required", "Select an SEO agent.")
         if not self.website.active:
             raise AppError(
                 409, "website_inactive", "The WordPress connection is inactive."
@@ -89,6 +97,24 @@ def step(tool: str, **arguments) -> StepInput:
 
 def structured_plan(body: TaskInput, default_status: str = "draft") -> list[StepInput]:
     params = body.parameters
+    if body.action == "seo_audit":
+        return [step("audit_website_seo", **params)]
+    if body.action == "seo_remediation":
+        collection = params["collection"]
+        return [
+            step(
+                "prepare_wordpress_edit",
+                collection=collection,
+                remote_id=params["remote_id"],
+                instructions=body.instruction,
+            ),
+            step(
+                "update_wordpress_page"
+                if collection == "pages"
+                else "update_wordpress_post",
+                source_step=0,
+            ),
+        ]
     if body.action in {"generate_content", "create_post", "create_page"}:
         brief = ContentInput.model_validate({"status": default_status, **params})
         if body.action == "create_page" and "content_type" not in params:

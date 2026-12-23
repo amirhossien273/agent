@@ -24,6 +24,18 @@ export const taskApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: [{ type: 'Task', id: 'LIST' }, 'Overview', 'Activity'],
     }),
+    getSeoReports: builder.query({
+      query: ({ id, ...params }) => ({ url: endpoints.task(id) + '/seo-reports', params }),
+      providesTags: (_data, _error, { id }) => [{ type: 'Task', id }],
+    }),
+    seoHandoff: builder.mutation({
+      query: ({ id, body }) => ({ url: endpoints.task(id) + '/seo-handoff', method: 'POST', body }),
+      invalidatesTags: (_data, _error, { id }) => [
+        { type: 'Task', id },
+        { type: 'Task', id: 'LIST' },
+        'Activity',
+      ],
+    }),
     selectWordPressTarget: builder.mutation({
       query: ({ id, remoteId }) => ({
         url: endpoints.task(id) + '/select-target',
@@ -53,4 +65,5 @@ export const taskApi = baseApi.injectEndpoints({
   }),
 })
 
-export const { useGetTasksQuery, useGetTaskQuery, useGetTaskStepsQuery } = taskApi
+export const { useGetTasksQuery, useGetTaskQuery, useGetTaskStepsQuery, useGetSeoReportsQuery } =
+  taskApi

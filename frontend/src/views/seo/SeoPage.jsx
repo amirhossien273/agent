@@ -9,10 +9,13 @@ import { Badge, Header, State, Table } from '@/components/common'
 
 import { useGetSeoEntriesQuery, useGetSeoEntryQuery } from '@/api/seoApi'
 
+import { SeoAuditPanel } from './SeoAuditPanel'
+import { useWebsiteContext } from '@/hooks/useWebsiteContext'
 import { SeoPreview } from '@/components/contents/SeoPreview'
 
 export default function SeoPage() {
   const copy = useCopy()
+  const { activeSite } = useWebsiteContext()
 
   const [id, setId] = useState('')
   const rows = useGetSeoEntriesQuery({ limit: 100 })
@@ -23,6 +26,7 @@ export default function SeoPage() {
         title={copy('seo')}
         description={copy('review_generated_search_metadata_and_on_page_checks')}
       />
+      {activeSite && <SeoAuditPanel key={activeSite.id} site={activeSite} />}
       <div className="filters">
         <label>
           {copy('content')}

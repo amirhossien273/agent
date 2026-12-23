@@ -143,3 +143,67 @@ test('approval requires confirmation and available actions follow the role', asy
   rerender(<ApprovalPanel task={task} busy={false} onTransition={transition} />)
   expect(screen.queryByRole('button', { name: 'Approve operations' })).not.toBeInTheDocument()
 })
+
+test('SEO findings allow only failed selections and hand off to a content agent', async () => {
+  const { AuditResult } = await import('@/views/seo/SeoAuditPanel')
+  const { taskApi } = await import('@/api/taskApi')
+  const user = userEvent.setup()
+  const store = makeStore()
+  mockMutate.mockReset()
+  mockMutate.mockResolvedValueOnce({ id: 'fix-task' })
+  render(
+    <Provider store={store}>
+      <AuditResult
+        taskId="audit-task"
+        result={{
+          remote_id: 29,
+          title: 'Article',
+          passed: 1,
+          failed: 1,
+          unknown: 1,
+          findings: [
+            {
+              id: 'keyword',
+              label: 'Target keyword',
+              status: 'fail',
+              reason: 'Missing keyword',
+              suggestion: 'Add a relevant keyword',
+            },
+            {
+              id: 'title',
+              label: 'SEO title length',
+              status: 'pass',
+              reason: 'Good title',
+              suggestion: '',
+            },
+            {
+              id: 'meta_description',
+              label: 'Meta description',
+              status: 'unknown',
+              reason: 'Not exposed',
+              suggestion: '',
+            },
+          ],
+        }}
+        contentAgents={[{ id: 'content-agent', name: 'Writer' }]}
+        canApprove
+      />
+    </Provider>,
+  )
+  await user.click(screen.getByText(/Article ·/))
+  expect(screen.getAllByRole('checkbox')).toHaveLength(1)
+  await user.click(screen.getByRole('checkbox'))
+  await user.selectOptions(screen.getByLabelText('Content agent'), 'content-agent')
+  await user.click(
+    screen.getByRole('button', { name: 'Approve selected findings and request draft fix' }),
+  )
+  await waitFor(() =>
+    expect(mockMutate).toHaveBeenCalledWith(taskApi.endpoints.seoHandoff, {
+      id: 'audit-task',
+      body: { content_agent_id: 'content-agent', remote_id: 29, criterion_ids: ['keyword'] },
+    }),
+  )
+  expect(
+    await screen.findByRole('link', { name: 'Review proposed changes before applying' }),
+  ).toHaveAttribute('href', '/tasks/fix-task')
+})

@@ -15,6 +15,7 @@ from app.tools.content.generate_slug import tool as generate_slug
 from app.tools.content.rewrite_content import tool as rewrite_content
 from app.tools.content.summarize_content import tool as summarize_content
 from app.tools.content.translate_content import tool as translate_content
+from app.tools.seo.audit import tool as audit_seo
 from app.tools.wordpress.analyze_website import tool as analyze_website
 from app.tools.wordpress.create_category import tool as create_category
 from app.tools.wordpress.create_page import tool as create_page
@@ -39,6 +40,7 @@ from app.tools.wordpress.upload_media import tool as upload_media
 
 registry = ToolRegistry()
 for tool in (
+    audit_seo,
     prepare_edit,
     update_page,
     update_post,

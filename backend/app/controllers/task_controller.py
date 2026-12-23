@@ -6,6 +6,7 @@ from fastapi import Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import StreamingResponse
 
+from app.schemas.seo_schema import SEOHandoffInput
 from app.schemas.task_schema import TaskInput
 from app.services.access import Scope
 from app.services.task_service import TaskService
@@ -23,13 +24,31 @@ class TaskController:
         page: int = 1,
         limit: int = 20,
         sort: Literal["newest", "oldest"] = "newest",
+        action: str | None = None,
     ) -> dict:
-        return await self.service.tasks(scope, state, website_id, page, limit, sort)
+        return await self.service.tasks(
+            scope, state, website_id, page, limit, sort, action
+        )
 
     async def enqueue(
         self, body: TaskInput, scope: Scope, idempotency_key: str | None = None
     ) -> dict:
         return await self.service.enqueue(body, scope, idempotency_key)
+
+    async def seo_reports(
+        self,
+        task_id: UUID,
+        scope: Scope,
+        page: int,
+        limit: int,
+        remote_ids: list[int] | None = None,
+    ) -> dict:
+        return await self.service.seo_reports(task_id, scope, page, limit, remote_ids)
+
+    async def seo_handoff(
+        self, task_id: UUID, body: SEOHandoffInput, scope: Scope
+    ) -> dict:
+        return await self.service.seo_handoff(task_id, body, scope)
 
     async def task(self, task_id: UUID, scope: Scope) -> dict:
         return await self.service.task(task_id, scope)

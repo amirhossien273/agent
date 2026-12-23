@@ -37,6 +37,9 @@ class Website(WorkspaceRecord, Base):
     last_connected_at: Mapped[datetime | None]
     deleted_at: Mapped[datetime | None]
     capabilities: Mapped[dict] = mapped_column(JSON_DOCUMENT, default=dict)
+    seo_criteria: Mapped[list] = mapped_column(
+        JSON_DOCUMENT, default=list, server_default="[]"
+    )
     restrictions: Mapped[dict] = mapped_column(JSON_DOCUMENT, default=dict)
     provider_id: Mapped[UUID | None] = mapped_column(ForeignKey("ai_providers.id"))
 

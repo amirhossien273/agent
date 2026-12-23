@@ -1,3 +1,4 @@
+from typing import Literal
 from uuid import UUID
 
 from pydantic import Field
@@ -8,6 +9,7 @@ from app.schemas.responses import ResponseSchema
 
 class AgentInput(Input):
     name: Name
+    kind: Literal["content", "seo"] = "content"
     instructions: str = Field("", max_length=8000)
     enabled: bool = True
     allowed_tools: list[str] = Field(default_factory=list, max_length=40)
@@ -23,6 +25,7 @@ class AgentPatch(Input):
 class AgentResponse(ResponseSchema):
     id: UUID
     name: str
+    kind: str
     instructions: str
     enabled: bool
     allowed_tools: list[str]

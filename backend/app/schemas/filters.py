@@ -15,6 +15,7 @@ class WebsiteFilter(PageFilter):
 
 
 class TaskFilter(PageFilter):
+    action: str | None = None
     state: str | None = None
     website_id: UUID | None = None
     sort: Literal["newest", "oldest"] = "newest"

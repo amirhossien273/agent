@@ -231,6 +231,29 @@ class AgentEngine:
                 execution = await repository.execution(execution_id)
                 execution.state = "completed"
                 execution.duration_ms = round((perf_counter() - start) * 1000)
+                if tool.name == "audit_website_seo":
+                    # The next batch and current report rows commit atomically.
+                    task.result = {
+                        key: value
+                        for key, value in task.result.items()
+                        if key != "seo_progress"
+                    }
+                    if result.get("seo_progress"):
+                        step_row.state = "pending"
+                        step_row.result = {"seo_audit": result["seo_audit"]}
+                        task.result = {
+                            **task.result,
+                            "seo_audit": result["seo_audit"],
+                            "seo_progress": result["seo_progress"],
+                            "completed_steps": len(previous),
+                            "total_steps": len(all_steps),
+                        }
+                        task.attempts = max(0, task.attempts - 1)
+                        task.updated_at = task.available_at = now()
+                        release(
+                            task, "cancelled" if task.cancel_requested else "pending"
+                        )
+                        return
                 if result.get("target_options"):
                     step_row.state = "waiting_for_selection"
                     execution.state = "waiting_for_selection"
@@ -261,6 +284,7 @@ class AgentEngine:
                         "seo_sync",
                         "text",
                         "analysis",
+                        "seo_audit",
                     }
                 }
                 accumulated = {}

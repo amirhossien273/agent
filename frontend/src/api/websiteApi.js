@@ -22,6 +22,14 @@ export const websiteApi = baseApi.injectEndpoints({
       query: (body) => ({ url: endpoints.websites, method: 'POST', body }),
       invalidatesTags: ['Website', 'Overview', 'Activity'],
     }),
+    updateSeoCriteria: builder.mutation({
+      query: ({ id, body }) => ({
+        url: endpoints.website(id) + '/seo-criteria',
+        method: 'PUT',
+        body,
+      }),
+      invalidatesTags: ['Website', 'Activity'],
+    }),
     updateWebsite: builder.mutation({
       query: ({ id, body }) => ({ url: endpoints.website(id), method: 'PATCH', body }),
       invalidatesTags: ['Website', 'Overview', 'Activity'],

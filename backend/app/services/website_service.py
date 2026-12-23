@@ -10,6 +10,7 @@ from app.entities import AIProviderConfig, BrandProfile, Website, WebsiteCredent
 from app.exceptions.domain import AppError
 from app.integrations.wordpress.client import WordPressClient, normalize_url
 from app.repositories.website_repository import WebsiteRepository
+from app.schemas.seo_schema import SEOChecklistInput
 from app.schemas.website_schema import BrandInput, NewWebsite, WebsiteInput
 from app.services.access import Scope, audit, require_scoped, scoped
 
@@ -70,6 +71,22 @@ class WebsiteService:
                 self.repository, scope.workspace_id, site_id, lock=True
             ),
         )
+
+    async def put_seo_criteria(
+        self, site_id: UUID, body: SEOChecklistInput, scope: Scope
+    ) -> dict:
+        scope.require("editor")
+        site = await require_scoped(
+            self.repository, scope.workspace_id, site_id, lock=True
+        )
+        site.seo_criteria = body.custom_criteria
+        audit(
+            self.repository.session,
+            scope,
+            "seo.criteria_saved",
+            website_id=str(site.id),
+        )
+        return {"custom_criteria": site.seo_criteria}
 
     async def get_brand(self, site_id: UUID, scope: Scope) -> dict:
         site = await require_scoped(self.repository, scope.workspace_id, site_id)
@@ -140,6 +157,7 @@ def website_view(site: Website) -> dict:
         "last_connected_at",
         "capabilities",
         "restrictions",
+        "seo_criteria",
         "provider_id",
         "created_at",
         "updated_at",
