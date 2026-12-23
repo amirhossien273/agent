@@ -128,10 +128,6 @@ export function SeoAuditWizard({ form, site, busy, onFinish }) {
 
   return (
     <div className="seo-conversation">
-      <div className="seo-agent-message">
-        <span className="seo-agent-avatar" aria-hidden="true" />
-        <p>{copy('seo_wizard_intro', { site: site.name || '' })}</p>
-      </div>
       <Wizard
         form={form}
         steps={steps}
