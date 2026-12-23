@@ -9,7 +9,7 @@ export const viewport = { viewportFit: 'cover', interactiveWidget: 'resizes-cont
 export const metadata = {
   title: appName,
   description: 'Intelligent website growth, SEO, content and automated workflows.',
-  icons: { icon: '/icons/webo.svg' },
+  icons: { icon: '/icons/webo-character-mark.svg' },
 }
 
 export default async function RootLayout({ children }) {

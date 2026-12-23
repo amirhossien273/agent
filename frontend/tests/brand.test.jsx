@@ -13,6 +13,6 @@ test('Webo branding uses the approved name and assets on authentication pages', 
   expect(getAppName('en')).toBe('WEBO')
   expect(screen.getByText('وِبو')).toBeVisible()
   expect(screen.getByText('Login form')).toBeVisible()
-  expect(document.querySelector('img[src="/icons/webo.svg"]')).toBeInTheDocument()
+  expect(document.querySelector('img[src="/icons/webo-character-mark.svg"]')).toBeInTheDocument()
   expect(document.querySelector('img[src="/illustrations/webo-character.svg"]')).toBeInTheDocument()
 })

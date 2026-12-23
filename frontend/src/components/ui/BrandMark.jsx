@@ -4,7 +4,7 @@ export function BrandMark({ size = 40 }) {
   return (
     <Image
       className="webo-brand-mark"
-      src="/icons/webo.svg"
+      src="/icons/webo-character-mark.svg"
       width={size}
       height={size}
       alt=""

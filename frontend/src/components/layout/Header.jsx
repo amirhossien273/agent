@@ -29,7 +29,7 @@ export function Header() {
       <header className="topbar">
         <div className="topbar-leading">
           <Link className="home-brand" href={routes.dashboard} aria-label={ui('home')}>
-            <BrandMark size={39} />
+            <BrandMark size={50} />
             <span className="home-brand-label">{getAppName(locale)}</span>
           </Link>
         </div>
