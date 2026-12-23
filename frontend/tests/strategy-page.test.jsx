@@ -6,9 +6,12 @@ const mockStart = jest.fn()
 const mockApprove = jest.fn()
 const mockTask = jest.fn(() => ({}))
 const mockDetail = jest.fn(() => ({}))
-jest.mock('next-intl', () => ({ useTranslations: () => (key) => key }))
+let mockSite = { id: 'site-1', name: 'Selected website' }
+jest.mock('next-intl', () => ({
+  useTranslations: () => (key, values) => (values?.site ? key + ': ' + values.site : key),
+}))
 jest.mock('@/hooks/useWebsiteContext', () => ({
-  useWebsiteContext: () => ({ activeSite: { id: 'site-1' } }),
+  useWebsiteContext: () => ({ activeSite: mockSite }),
 }))
 jest.mock('@/hooks/usePermissions', () => ({ usePermissions: () => ({ can: () => true }) }))
 jest.mock('@/api/taskApi', () => ({
@@ -111,4 +114,17 @@ test('goal comes first and strategy can start without manually selecting an audi
       }),
     ),
   )
+})
+
+test('goal question follows the site selected in the header', () => {
+  const view = render(<StrategyPage />)
+  expect(
+    screen.getByRole('heading', { name: 'strategy_goal_for_site: Selected website' }),
+  ).toBeVisible()
+  mockSite = { id: 'site-2', name: 'Another website' }
+  view.rerender(<StrategyPage />)
+  expect(
+    screen.getByRole('heading', { name: 'strategy_goal_for_site: Another website' }),
+  ).toBeVisible()
+  mockSite = { id: 'site-1', name: 'Selected website' }
 })

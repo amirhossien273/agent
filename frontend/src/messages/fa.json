@@ -763,6 +763,7 @@
     "strategy_goal_leads": "جذب مشتری و معرفی خدمات",
     "strategy_goal_authority": "افزایش اعتبار و رشد محتوایی",
     "strategy_goal_placeholder": "مثلاً می‌خوام سایت شرکت را تکمیل کنم، خدماتم را معرفی کنم و مشتری جدید جذب کنم…",
-    "strategy_audience_placeholder": "مثلاً صاحبان کسب‌وکارهای کوچک"
+    "strategy_audience_placeholder": "مثلاً صاحبان کسب‌وکارهای کوچک",
+    "strategy_goal_for_site": "هدف محتوایی شما برای سایت «{site}» چیست؟"
   }
 }

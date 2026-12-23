@@ -29,7 +29,7 @@ function StrategyWizard({ site, audits, onStarted }) {
   const key = useRef(null)
   const steps = [
     {
-      title: copy('strategy_goal'),
+      title: copy('strategy_goal_for_site', { site: site.name || site.url || '' }),
       shortTitle: copy('strategy_step_goal'),
       description: copy('strategy_goal_help'),
       fields: ['goal', 'audience'],

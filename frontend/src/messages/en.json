@@ -763,6 +763,7 @@
     "strategy_goal_leads": "Attract customers and introduce services",
     "strategy_goal_authority": "Build authority and grow content",
     "strategy_goal_placeholder": "For example, complete our company website, explain our services, and attract new customers…",
-    "strategy_audience_placeholder": "For example, small business owners"
+    "strategy_audience_placeholder": "For example, small business owners",
+    "strategy_goal_for_site": "What is your content goal for “{site}”?"
   }
 }
