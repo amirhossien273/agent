@@ -808,6 +808,12 @@
     "workflow_state_content": "Content tasks",
     "workflow_state_completed": "Completed",
     "workflow_state_failed": "Failed",
-    "workflow_state_cancelled": "Cancelled"
+    "workflow_state_cancelled": "Cancelled",
+    "workflow_wordpress_error": "Could not connect to WordPress. Check the site connection settings and try again.",
+    "workflow_connection_error": "Could not connect to the application server. Check your connection and backend.",
+    "workflow_retry": "Try again",
+    "workflow_runtime_title": "Process Manager is temporarily unavailable",
+    "workflow_runtime_message": "The page could not initialize. Reload it; your saved workflows remain intact.",
+    "workflow_reload": "Reload page"
   }
 }

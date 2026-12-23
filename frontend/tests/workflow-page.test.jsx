@@ -5,6 +5,7 @@ import WorkflowPage from '@/views/workflow/WorkflowPage'
 const mockCreate = jest.fn()
 const mockPatch = jest.fn()
 const mockApprove = jest.fn()
+const mockList = jest.fn(() => ({ currentData: { items: [], total: 0 } }))
 jest.mock('next-intl', () => ({ useTranslations: () => (key) => key }))
 jest.mock('@/hooks/useWebsiteContext', () => ({
   useWebsiteContext: () => ({ activeSite: { id: 'site-1', name: 'Selected website' } }),
@@ -12,7 +13,7 @@ jest.mock('@/hooks/useWebsiteContext', () => ({
 jest.mock('@/hooks/usePermissions', () => ({ usePermissions: () => ({ can: () => true }) }))
 jest.mock('@/api/strategyApi', () => ({ useGetStrategyQuery: () => ({}) }))
 jest.mock('@/api/workflowApi', () => ({
-  useGetWorkflowsQuery: () => ({ currentData: { items: [], total: 0 } }),
+  useGetWorkflowsQuery: () => mockList(),
   useGetWorkflowRunsQuery: () => ({}),
   useCreateWorkflowMutation: () => [mockCreate, {}],
   usePatchWorkflowMutation: () => [mockPatch, {}],
@@ -46,4 +47,18 @@ test('weekly process is only created after final review', async () => {
       }),
     ),
   )
+})
+
+test('connection failures are rendered as a recoverable message instead of an empty page', async () => {
+  const refetch = jest.fn()
+  mockList.mockReturnValueOnce({
+    isError: true,
+    error: { status: 502, code: 'wordpress_connection' },
+    refetch,
+  })
+  render(<WorkflowPage />)
+  expect(screen.getByRole('alert')).toHaveTextContent('workflow_wordpress_error')
+  expect(screen.queryByText('workflow_empty')).not.toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'workflow_retry' }))
+  expect(refetch).toHaveBeenCalledTimes(1)
 })

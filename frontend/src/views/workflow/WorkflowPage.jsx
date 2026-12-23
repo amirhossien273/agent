@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, useRef } from 'react'
+import { Component, useState, useRef } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useCopy } from '@/i18n/useCopy'
 import { useWebsiteContext } from '@/hooks/useWebsiteContext'
@@ -19,6 +19,64 @@ import {
   useApproveWorkflowMutation,
 } from '@/api/workflowApi'
 import { routes } from '@/constants/routes'
+
+function workflowError(error, copy) {
+  const code = error?.code || error?.data?.error?.code
+  if (
+    [
+      'wordpress_connection',
+      'wordpress_dns',
+      'wordpress_permissions',
+      'credentials_missing',
+      'wordpress_authentication',
+    ].includes(code)
+  ) {
+    return copy('workflow_wordpress_error')
+  }
+  if (
+    code === 'api_unavailable' ||
+    ['FETCH_ERROR', 'TIMEOUT_ERROR', 'PARSING_ERROR'].includes(error?.status)
+  ) {
+    return copy('workflow_connection_error')
+  }
+  return error?.message || error?.data?.error?.message || copy('workflow_error')
+}
+
+function QueryFailure({ query }) {
+  const copy = useCopy()
+  return (
+    <div className="card stack" role="alert">
+      <p>{workflowError(query.error, copy)}</p>
+      <div>
+        <Button variant="secondary" disabled={query.isFetching} onClick={() => query.refetch?.()}>
+          {copy('workflow_retry')}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+class WorkflowErrorBoundary extends Component {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    if (this.state.failed)
+      return (
+        <div className="card stack" role="alert">
+          <h2>{this.props.title}</h2>
+          <p>{this.props.message}</p>
+          <div>
+            <Button onClick={() => window.location.reload()}>{this.props.reload}</Button>
+          </div>
+        </div>
+      )
+    return this.props.children
+  }
+}
 
 function WorkflowWizard({ site, onCreated }) {
   const copy = useCopy()
@@ -76,11 +134,7 @@ function WorkflowWizard({ site, onCreated }) {
             /* show API error */
           }
         }}
-        footer={
-          result.isError && (
-            <p role="alert">{result.error?.data?.error?.message || copy('workflow_error')}</p>
-          )
-        }
+        footer={result.isError && <p role="alert">{workflowError(result.error, copy)}</p>}
       >
         {(i) =>
           i === 0 ? (
@@ -204,6 +258,7 @@ function WorkflowReview({ workflowId, run, site, canReview }) {
   const detail = useGetStrategyQuery(run.strategy_id, { skip: !run.strategy_id })
   const [selected, setSelected] = useState([])
   const [approve, result] = useApproveWorkflowMutation()
+  if (detail.isError) return <QueryFailure query={detail} />
   if (!detail.currentData || detail.currentData.website_id !== site.id)
     return <p>{copy('strategy_loading')}</p>
   const data = detail.currentData
@@ -260,9 +315,7 @@ function WorkflowReview({ workflowId, run, site, canReview }) {
           </Button>
         </div>
       )}
-      {result.isError && (
-        <p role="alert">{result.error?.data?.error?.message || copy('workflow_error')}</p>
-      )}
+      {result.isError && <p role="alert">{workflowError(result.error, copy)}</p>}
     </div>
   )
 }
@@ -274,8 +327,10 @@ function WorkflowRuns({ id, site, canReview }) {
   return (
     <section className="stack">
       <h2>{copy('workflow_runs')}</h2>
-      {runs.isError && <p role="alert">{copy('workflow_error')}</p>}
-      {!runs.currentData?.items?.length && <p>{copy('workflow_pending')}</p>}
+      {runs.isError && <QueryFailure query={runs} />}
+      {!runs.isError && !runs.isLoading && !runs.currentData?.items?.length && (
+        <p>{copy('workflow_pending')}</p>
+      )}
       {(runs.currentData?.items || []).map((run) => (
         <article className="card stack" key={run.id}>
           <div className="split">
@@ -346,7 +401,7 @@ function WorkflowWorkspace({ site }) {
           }}
         />
       )}
-      {list.isError && <p role="alert">{copy('workflow_error')}</p>}
+      {list.isError && <QueryFailure query={list} />}
       {(list.currentData?.items || []).map((workflow) => (
         <section key={workflow.id} className="card stack">
           <div className="split">
@@ -381,7 +436,9 @@ function WorkflowWorkspace({ site }) {
           )}
         </section>
       ))}
-      {!list.currentData?.items?.length && !creating && <p>{copy('workflow_empty')}</p>}
+      {!list.isError && !list.isLoading && !list.currentData?.items?.length && !creating && (
+        <p>{copy('workflow_empty')}</p>
+      )}
       {list.currentData?.total > 20 && (
         <div className="split">
           <Button variant="secondary" disabled={page === 1} onClick={() => setPage((v) => v - 1)}>
@@ -396,9 +453,7 @@ function WorkflowWorkspace({ site }) {
           </Button>
         </div>
       )}
-      {result.isError && (
-        <p role="alert">{result.error?.data?.error?.message || copy('workflow_error')}</p>
-      )}
+      {result.isError && <p role="alert">{workflowError(result.error, copy)}</p>}
     </div>
   )
 }
@@ -410,7 +465,14 @@ export default function WorkflowPage() {
     <>
       <Header title={copy('workflow_agent')} />
       {activeSite ? (
-        <WorkflowWorkspace key={activeSite.id} site={activeSite} />
+        <WorkflowErrorBoundary
+          key={activeSite.id}
+          title={copy('workflow_runtime_title')}
+          message={copy('workflow_runtime_message')}
+          reload={copy('workflow_reload')}
+        >
+          <WorkflowWorkspace site={activeSite} />
+        </WorkflowErrorBoundary>
       ) : (
         <Link href={routes.websites}>{copy('seo_wizard_connect_site')}</Link>
       )}

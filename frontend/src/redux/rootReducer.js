@@ -1,5 +1,5 @@
 import { combineReducers } from '@reduxjs/toolkit'
-import { baseApi } from '@/api/baseApi'
+import { baseApi } from '@/api/apiRegistry'
 import auth, { sessionCleared } from './slices/authSlice'
 import workspace, { workspaceActivated } from './slices/workspaceSlice'
 import website from './slices/websiteSlice'

@@ -808,6 +808,12 @@
     "workflow_state_content": "در حال اجرای تسک‌های محتوا",
     "workflow_state_completed": "تکمیل‌شده",
     "workflow_state_failed": "ناموفق",
-    "workflow_state_cancelled": "لغو شده"
+    "workflow_state_cancelled": "لغو شده",
+    "workflow_wordpress_error": "ارتباط با وردپرس برقرار نشد. تنظیمات اتصال سایت را بررسی کنید و دوباره تلاش کنید.",
+    "workflow_connection_error": "ارتباط با سرور برنامه برقرار نشد. اتصال و اجرای بک‌اند را بررسی کنید.",
+    "workflow_retry": "تلاش دوباره",
+    "workflow_runtime_title": "مدیر فرایند موقتاً در دسترس نیست",
+    "workflow_runtime_message": "در آماده‌سازی صفحه مشکلی پیش آمد. صفحه را دوباره بارگذاری کنید؛ فرایندهای ذخیره‌شده حذف نمی‌شوند.",
+    "workflow_reload": "بارگذاری مجدد صفحه"
   }
 }

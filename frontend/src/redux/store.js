@@ -1,5 +1,5 @@
 import { configureStore, createListenerMiddleware } from '@reduxjs/toolkit'
-import { baseApi } from '@/api/baseApi'
+import { baseApi } from '@/api/apiRegistry'
 import { storageService } from '@/services/storageService'
 import { rootReducer } from './rootReducer'
 import { sessionCleared } from './slices/authSlice'
