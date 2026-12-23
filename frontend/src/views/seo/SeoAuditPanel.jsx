@@ -207,7 +207,6 @@ export function SeoAuditPanel({ site }) {
       <div className="seo-panel-heading">
         <div>
           <h2>{copy('seo_audit')}</h2>
-          <p>{copy('seo_audit_description')}</p>
         </div>
         <Dialog open={historyOpen} onOpenChange={openHistory}>
           <DialogTrigger asChild>

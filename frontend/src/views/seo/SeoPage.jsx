@@ -13,7 +13,7 @@ export default function SeoPage() {
 
   return (
     <>
-      <Header title={copy('seo_agent')} description={copy('seo_audit_description')} />
+      <Header title={copy('seo_agent')} />
       {activeSite ? (
         <SeoAuditPanel key={activeSite.id} site={activeSite} />
       ) : (

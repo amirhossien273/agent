@@ -17,7 +17,7 @@
       "content": "Pages, posts, and drafts",
       "tasks": "Track runs and review approvals"
     },
-    "seoAgent": "SEO Agent",
+    "seoAgent": "SEO Analyst",
     "workspaceContext": "Your workspace",
     "noSelectedSite": "No site selected",
     "modelAvailable": "Models available",
@@ -385,7 +385,7 @@
     "seo_status_unknown": "Not verified",
     "agent_kind": "Agent type",
     "content_agent": "Content agent",
-    "seo_agent": "SEO agent",
+    "seo_agent": "SEO Analyst",
     "seo_audit": "SEO audit",
     "seo_audit_description": "Review one or all published WordPress items. The SEO agent cannot edit your site.",
     "create_seo_agent": "Create read-only SEO agent",

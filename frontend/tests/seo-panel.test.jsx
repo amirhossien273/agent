@@ -34,6 +34,7 @@ test('SEO page starts a first audit without choosing or creating an agent manual
   mockMutate.mockResolvedValueOnce({ id: 'audit' })
   render(<SeoAuditPanel site={{ id: 'site-1', seo_criteria: [] }} />)
   expect(screen.queryByText('seo_wizard_intro')).not.toBeInTheDocument()
+  expect(screen.queryByText('seo_audit_description')).not.toBeInTheDocument()
   expect(screen.queryByLabelText('seo_agent')).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'create_seo_agent' })).not.toBeInTheDocument()
   expect(screen.queryByLabelText('seo_audit_keyword')).not.toBeInTheDocument()

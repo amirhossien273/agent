@@ -12,6 +12,7 @@ jest.mock('@/views/seo/SeoAuditPanel', () => ({
 test('SEO agent page shows the current site audit but no legacy generated-content picker', () => {
   render(<SeoPage />)
   expect(screen.getByText('Selected site')).toBeVisible()
+  expect(screen.queryByText('seo_audit_description')).not.toBeInTheDocument()
   expect(screen.queryByText('seo_wizard_legacy_reports')).not.toBeInTheDocument()
   expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
 })
