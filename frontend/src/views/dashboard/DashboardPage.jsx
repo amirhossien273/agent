@@ -1,6 +1,8 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { ArcoStart } from '@/components/workflows/ArcoStart'
+import { useWebsiteContext } from '@/hooks/useWebsiteContext'
 import { WorkspaceCards } from '@/components/layout/WorkspaceCards'
 
 /*
@@ -302,6 +304,7 @@ function DashboardDetails() {
 
 export default function DashboardPage() {
   const t = useTranslations('product')
+  const { activeSite } = useWebsiteContext()
 
   return (
     <section className="workspace-home">
@@ -309,6 +312,7 @@ export default function DashboardPage() {
         <h1>{t('workspaceHeadline')}</h1>
         <p>{t('workspaceDescription')}</p>
       </div>
+      {activeSite && <ArcoStart key={activeSite.id} site={activeSite} />}
       <WorkspaceCards />
       {/* <DashboardDetails /> */}
     </section>

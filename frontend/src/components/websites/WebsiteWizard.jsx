@@ -6,11 +6,11 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { CircleCheck, Globe2, Plug } from 'lucide-react'
+import { Globe2, Plug } from 'lucide-react'
 import { useGetAiModelsQuery } from '@/api/aiModelApi'
 import { brandProfileApi } from '@/api/brandProfileApi'
 import { websiteApi } from '@/api/websiteApi'
-import { PromptSuggestions } from '@/components/agents/PromptSuggestions'
+import { ArcoStart } from '@/components/workflows/ArcoStart'
 import { Badge, Feedback, Header } from '@/components/common'
 import { FormIssues } from '@/components/forms/FormIssues'
 import { Button } from '@/components/ui/Button'
@@ -20,7 +20,6 @@ import { useAction } from '@/hooks/useAction'
 import { useMutationDispatcher } from '@/hooks/useMutationDispatcher'
 import { useCopy } from '@/i18n/useCopy'
 import { useAppDispatch } from '@/redux/hooks'
-import { draftPrepared } from '@/redux/slices/conversationSlice'
 import { websiteSelected } from '@/redux/slices/websiteSlice'
 import { createWebsiteSchema, websiteTypes } from '@/schemas/websiteSchema'
 import { applyApiFieldErrors } from '@/utils/handleApiError'
@@ -131,7 +130,10 @@ export default function WebsiteWizard() {
       async () => {
         const settings = { ...fields }
         delete settings.url
-        await mutate(websiteApi.endpoints.updateWebsite, { id: site.id, body: settings })
+        const updatedSite = await mutate(websiteApi.endpoints.updateWebsite, {
+          id: site.id,
+          body: settings,
+        })
         const { brand_name, industry, services, brand_tone, language: primary_language } = values
         if (brand_name || industry || services || brand_tone) {
           await mutate(brandProfileApi.endpoints.saveBrandProfile, {
@@ -139,39 +141,25 @@ export default function WebsiteWizard() {
             body: { brand_name, industry, services, brand_tone, primary_language },
           })
         }
-        return true
+        return updatedSite
       },
       null,
       failFields,
     )
     if (saved) {
-      dispatch(websiteSelected(site.id))
+      setSite(saved)
+      dispatch(websiteSelected(saved.id))
       setFinished(true)
     }
   }
-  function start(prompt) {
-    if (prompt) dispatch(draftPrepared({ text: prompt }))
-    router.push(routes.chat)
-  }
-
   if (finished)
     return (
-      <section className="wizard stack">
+      <section className="stack">
         <Header title={t('websiteReady')} />
-        <div className="card stack">
-          <p className="notice-success" role="status">
-            <CircleCheck size={18} className="inline" /> {site.name}
-          </p>
-          <div className="actions">
-            <Button type="button" onClick={() => start()}>
-              {t('startConversation')}
-            </Button>
-            <Link className="secondary" href={routes.websites + '/' + site.id}>
-              {t('websiteOverview')}
-            </Link>
-          </div>
-          <PromptSuggestions onSelect={start} />
-        </div>
+        <ArcoStart site={site} initiallyOpen onSkip={() => router.push(routes.dashboard)} />
+        <Link className="secondary" href={routes.dashboard}>
+          {copy('arco_dashboard')}
+        </Link>
       </section>
     )
 

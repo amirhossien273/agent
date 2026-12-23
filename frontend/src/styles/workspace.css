@@ -1807,3 +1807,18 @@ body {
 .task-assignee { display: flex; align-items: center; gap: .45rem; }
 .task-assignee > div { display: grid; gap: .12rem; }
 .task-assignee .agent-avatar { inline-size: 2.75rem; block-size: 2.75rem; }
+
+.arco-start-banner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.arco-start-banner h2, .arco-start-banner p { margin: 0; }
+.arco-start-banner .agent-avatar { inline-size: 5.25rem; block-size: 5.25rem; }
+.arco-start-banner .primary { align-self: flex-start; }
+.arco-start { min-inline-size: 0; }
+.arco-plan-list { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
+.arco-plan-list li { display: flex; align-items: center; gap: .75rem; background: var(--surface-raised); padding: .5rem .85rem; border-radius: .85rem; }
+@media (max-width: 700px) {
+  .arco-start-banner .agent-avatar { inline-size: 3.75rem; block-size: 3.75rem; }
+}
