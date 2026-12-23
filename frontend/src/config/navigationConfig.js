@@ -5,7 +5,6 @@ export const primaryNavigation = [
   { key: 'seoAgent', href: routes.seo, tone: 'pink' },
   { key: 'strategyAgent', href: routes.strategy, tone: 'violet' },
   { key: 'websites', href: routes.websites, tone: 'blue' },
-  { key: 'content', href: routes.contents, tone: 'amber' },
   { key: 'tasks', href: routes.tasks, tone: 'mint' },
 ]
 

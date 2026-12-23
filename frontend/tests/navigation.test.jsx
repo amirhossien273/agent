@@ -16,7 +16,6 @@ test('SEO agent is accessible between assistant and website cards', () => {
     '/seo',
     '/strategy',
     '/websites/site-1',
-    '/contents',
     '/tasks',
   ])
   expect(links[1]).toHaveTextContent('seoAgent')
