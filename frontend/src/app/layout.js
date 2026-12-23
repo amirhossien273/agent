@@ -8,8 +8,8 @@ export const viewport = { viewportFit: 'cover', interactiveWidget: 'resizes-cont
 
 export const metadata = {
   title: appName,
-  description: 'Manage WordPress sites, content and agent tasks.',
-  icons: { icon: '/icons/agent.svg' },
+  description: 'Intelligent website growth, SEO, content and automated workflows.',
+  icons: { icon: '/icons/webo.svg' },
 }
 
 export default async function RootLayout({ children }) {

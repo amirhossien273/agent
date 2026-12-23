@@ -6,7 +6,8 @@ import { MaterialSymbol } from '@/components/ui/MaterialSymbol'
 import { Dropdown, DropdownItem } from '@/components/ui/Dropdown'
 import { Button } from '@/components/ui/Button'
 import { routes } from '@/constants/routes'
-import { appName } from '@/config/appConfig'
+import { getAppName } from '@/config/appConfig'
+import { BrandMark } from '@/components/ui/BrandMark'
 import { useAuth } from '@/hooks/useAuth'
 import { useAction } from '@/hooks/useAction'
 import { Feedback } from '@/components/common/Feedback'
@@ -28,10 +29,8 @@ export function Header() {
       <header className="topbar">
         <div className="topbar-leading">
           <Link className="home-brand" href={routes.dashboard} aria-label={ui('home')}>
-            <span className="mark">
-              <MaterialSymbol name="graphic_eq" size={21} />
-            </span>
-            <span className="home-brand-label">{appName}</span>
+            <BrandMark size={39} />
+            <span className="home-brand-label">{getAppName(locale)}</span>
           </Link>
         </div>
         <div className="topbar-context">

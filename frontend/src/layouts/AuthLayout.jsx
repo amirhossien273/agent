@@ -1,9 +1,11 @@
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
+import Image from 'next/image'
+import { BrandMark } from '@/components/ui/BrandMark'
 import { MaterialSymbol } from '@/components/ui/MaterialSymbol'
-import { appName } from '@/config/appConfig'
+import { getAppName } from '@/config/appConfig'
 
 export async function AuthLayout({ children }) {
-  const t = await getTranslations('product')
+  const [t, locale] = await Promise.all([getTranslations('product'), getLocale()])
   const steps = [
     { key: 'connectWebsite', icon: 'language' },
     { key: 'assistant', icon: 'auto_awesome' },
@@ -14,11 +16,18 @@ export async function AuthLayout({ children }) {
       <div className="auth-frame">
         <aside className="auth-feature">
           <div className="auth-brand">
-            <span className="mark">
-              <MaterialSymbol name="graphic_eq" />
-            </span>
-            <span>{appName}</span>
+            <BrandMark size={46} />
+            <span>{getAppName(locale)}</span>
           </div>
+          <Image
+            className="webo-auth-character"
+            src="/illustrations/webo-character.svg"
+            alt=""
+            width={240}
+            height={240}
+            unoptimized
+            priority
+          />
           <div className="auth-feature-content">
             <h2>{t('authHeadline')}</h2>
             <p>{t('authDescription')}</p>

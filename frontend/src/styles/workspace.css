@@ -1736,3 +1736,29 @@ body {
   background-size: contain;
   background-position: center;
 }
+
+/* Webo brand: the approved compact mark and full companion illustration. */
+.webo-brand-mark {
+  display: block;
+  flex: none;
+  border-radius: .75rem;
+  object-fit: contain;
+}
+.home-brand-label { font-weight: 800; font-size: 1.05rem; }
+.auth-feature:has(.webo-auth-character) { gap: .75rem; }
+.auth-feature .auth-brand { font-size: 1.45rem; font-weight: 800; }
+.webo-auth-character {
+  display: block;
+  inline-size: min(74%, 13rem);
+  block-size: auto;
+  margin-inline: auto;
+  object-fit: contain;
+}
+@media (max-width: 700px) {
+  .auth-feature:has(.webo-auth-character) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .webo-auth-character { inline-size: 5rem; margin-inline: 0; }
+}
