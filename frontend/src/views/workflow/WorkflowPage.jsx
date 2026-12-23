@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { Component, useState, useRef } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
+import { ArcoSuggestions } from '@/components/workflows/ArcoSuggestions'
 import { BrandReadiness } from '@/components/workflows/BrandReadiness'
 import { WorkflowRunReport } from '@/components/workflows/WorkflowRunReport'
 import { AgentHeading } from '@/components/agents/AgentCharacter'
@@ -469,6 +470,7 @@ function WorkflowWorkspace({ site }) {
   const copy = useCopy()
   const { can } = usePermissions()
   const [creating, setCreating] = useState(false)
+  const [suggesting, setSuggesting] = useState(false)
   const [selected, setSelected] = useState('')
   const [page, setPage] = useState(1)
   const list = useGetWorkflowsQuery({ website_id: site.id, page }, { pollingInterval: 5000 })
@@ -479,8 +481,41 @@ function WorkflowWorkspace({ site }) {
       <BrandReadiness key={site.id} site={site} />
       <div className="split">
         <p>{copy('workflow_explanation')}</p>
-        {manager && <Button onClick={() => setCreating((v) => !v)}>{copy('workflow_new')}</Button>}
+        {manager && (
+          <div className="actions">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                setCreating(false)
+                setSuggesting((v) => !v)
+              }}
+            >
+              {copy('arco_suggestions')}
+            </Button>
+            <Button
+              type="button"
+              onClick={() => {
+                setSuggesting(false)
+                setCreating((v) => !v)
+              }}
+            >
+              {copy('workflow_new')}
+            </Button>
+          </div>
+        )}
       </div>
+      {suggesting && manager && (
+        <ArcoSuggestions
+          site={site}
+          onClose={() => setSuggesting(false)}
+          onCreated={(id) => {
+            setSelected(id)
+            setSuggesting(false)
+            setPage(1)
+          }}
+        />
+      )}
       {creating && manager && (
         <WorkflowWizard
           site={site}

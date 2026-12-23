@@ -7,6 +7,20 @@ export const workflowApi = baseApi.injectEndpoints({
       query: (params) => ({ url: '/workflows', params }),
       providesTags: ['Workflow'],
     }),
+    getWorkflowRecommendations: builder.query({
+      query: (site) => ({ url: '/workflows/recommendations', params: { website_id: site } }),
+      providesTags: ['Workflow', 'Brand', 'Growth', 'Strategy', 'Task', 'Website'],
+    }),
+    activateWorkflowRecommendation: builder.mutation({
+      query: ({ site, recommendationId, approvalPolicy, key }) => ({
+        url: '/workflows/recommendations/activate',
+        method: 'POST',
+        params: { website_id: site },
+        body: { recommendation_id: recommendationId, approval_policy: approvalPolicy || 'review' },
+        ...idempotent(key),
+      }),
+      invalidatesTags: ['Workflow', 'Agent', 'Task'],
+    }),
     getWorkflowRuns: builder.query({
       query: ({ id, ...params }) => ({
         url: '/workflows/' + encodeURIComponent(id) + '/runs',
@@ -53,6 +67,8 @@ export const workflowApi = baseApi.injectEndpoints({
 
 export const {
   useGetWorkflowsQuery,
+  useGetWorkflowRecommendationsQuery,
+  useActivateWorkflowRecommendationMutation,
   useGetWorkflowRunsQuery,
   useCreateWorkflowMutation,
   usePatchWorkflowMutation,

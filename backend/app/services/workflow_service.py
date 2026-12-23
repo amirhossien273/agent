@@ -23,6 +23,7 @@ from app.schemas.workflow_schema import WorkflowInput
 from app.services.access import Scope, audit, membership, scoped
 from app.services.content_strategy_service import ContentStrategyService
 from app.services.task_service import create_task
+from app.services.workflow_recommendation_service import recommendations
 
 CHECK_INTERVAL = timedelta(seconds=5)
 
@@ -423,6 +424,54 @@ class WorkflowService:
         )
         audit(self.db, scope, "workflow.created", workflow_id=str(row.id))
         return workflow_view(row)
+
+    async def recommend(self, scope, website_id):
+        return await recommendations(self.db, scope, website_id)
+
+    async def activate_recommendation(
+        self, scope, website_id, recommendation_id, key, approval_policy="review"
+    ):
+        scope.require("manager")
+        await scoped(self.db, Website, scope.workspace_id, website_id)
+        await WorkspaceRepository(self.db).lock_workspace(scope.workspace_id)
+        # Match retries even though the newly active job suppresses its proposal.
+        activation_key = f"arco-rec-{recommendation_id}-{key}" if key else None
+        if activation_key and len(activation_key) > 160:
+            raise AppError(422, "invalid_key", "Use a shorter idempotency key.")
+        if activation_key:
+            existing = await self.repository.by_key(
+                scope.workspace_id, scope.user_id, activation_key
+            )
+            if existing and existing.website_id == website_id:
+                if (
+                    existing.configuration.get("approval_policy", "review")
+                    != approval_policy
+                ):
+                    raise AppError(
+                        409,
+                        "idempotency_conflict",
+                        "This activation key has a different approval policy.",
+                    )
+                return workflow_view(existing)
+        suggestions = await self.recommend(scope, website_id)
+        item = next(
+            (item for item in suggestions["items"] if item["id"] == recommendation_id),
+            None,
+        )
+        if not item:
+            raise AppError(
+                409,
+                "recommendation_changed",
+                "Recommendations changed. Refresh and review the new plan.",
+            )
+        return await self.create(
+            scope,
+            website_id,
+            WorkflowInput.model_validate(
+                {**item["configuration"], "approval_policy": approval_policy}
+            ),
+            activation_key,
+        )
 
     async def list(self, scope, website_id, page, limit):
         await scoped(self.db, Website, scope.workspace_id, website_id)

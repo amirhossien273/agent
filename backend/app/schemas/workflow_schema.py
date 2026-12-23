@@ -64,3 +64,23 @@ class WorkflowRunResponse(ResponseSchema):
     created_at: ResponseTimestamp
     task_states: dict[str, str] = Field(default_factory=dict)
     report: dict = Field(default_factory=dict)
+
+
+class WorkflowRecommendation(ResponseSchema):
+    id: str
+    kind: Literal["assessment", "foundation", "seo", "growth"]
+    evidence: dict
+    configuration: WorkflowInput
+
+
+class WorkflowRecommendations(ResponseSchema):
+    status: Literal["ready", "connection_required", "active_workflow"]
+    items: list[WorkflowRecommendation]
+
+
+class WorkflowRecommendationApproval(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    recommendation_id: Annotated[
+        str, Field(min_length=24, max_length=24, pattern=r"^[a-f0-9]+$")
+    ]
+    approval_policy: Literal["review", "drafts"] = "review"

@@ -64,3 +64,21 @@ The dashboard shows the latest run of the newest workflow for the active site;
 the manager page retains paginated history. CSV periods are reported explicitly.
 No new migration is needed for these additions; configuration and outcomes use
 the existing workflow/task/strategy records.
+
+## Arco recommendations
+
+`GET /api/v1/workflows/recommendations?website_id=...` is a read-only,
+deterministic recommendation over saved brand context, readiness assessments,
+SEO history and the latest CSV import. Unknown readiness recommends assessment,
+not an assertion that the site is empty. A growth recommendation uses a CSV
+not yet represented by the latest growth report. The initial plan defaults to
+manual review; the user may explicitly choose local automatic drafts in the
+review screen.
+
+`POST /api/v1/workflows/recommendations/activate?website_id=...` accepts a
+reviewed recommendation ID and approval policy. It rechecks current evidence
+under the workspace lock before creating the existing workflow definition,
+supports idempotent retries, and rejects stale or overlapping recommendations.
+While any workflow is active or has unfinished runs on the site, recommendations
+are suppressed; a manager may still create a manual workflow deliberately.
+No network call, task creation, or LLM usage occurs merely by viewing suggestions.

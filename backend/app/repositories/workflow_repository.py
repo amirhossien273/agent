@@ -22,6 +22,26 @@ class WorkflowRepository(BaseRepository[Workflow]):
             limit,
         )
 
+    async def has_active_work(self, workspace_id, website_id):
+        return bool(
+            await self.session.scalar(
+                select(
+                    exists().where(
+                        Workflow.workspace_id == workspace_id,
+                        Workflow.website_id == website_id,
+                        Workflow.active.is_(True)
+                        | exists(
+                            select(WorkflowRun.id).where(
+                                WorkflowRun.workspace_id == workspace_id,
+                                WorkflowRun.workflow_id == Workflow.id,
+                                WorkflowRun.state.not_in(TERMINAL),
+                            )
+                        ),
+                    )
+                )
+            )
+        )
+
     async def by_key(self, workspace_id, requester_id, key):
         return await self.session.scalar(
             self.query().where(

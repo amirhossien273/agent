@@ -10,6 +10,8 @@ from app.schemas.workflow_schema import (
     WorkflowApprove,
     WorkflowInput,
     WorkflowPatch,
+    WorkflowRecommendationApproval,
+    WorkflowRecommendations,
     WorkflowResponse,
     WorkflowRunResponse,
 )
@@ -37,6 +39,30 @@ async def list_workflows(
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
 ):
     return await controller.list(scope, website_id, page, limit)
+
+
+@router.get("/recommendations", response_model=WorkflowRecommendations)
+async def recommend_workflows(
+    website_id: UUID,
+    controller: WorkflowControllerDep,
+    scope: CurrentScope,
+):
+    return await controller.recommend(scope, website_id)
+
+
+@router.post(
+    "/recommendations/activate", status_code=201, response_model=WorkflowResponse
+)
+async def activate_recommendation(
+    website_id: UUID,
+    body: WorkflowRecommendationApproval,
+    controller: WorkflowControllerDep,
+    scope: CurrentScope,
+    idempotency_key: IdempotencyKey = None,
+):
+    return await controller.activate_recommendation(
+        scope, website_id, body, idempotency_key
+    )
 
 
 @router.patch("/{workflow_id}", response_model=WorkflowResponse)
