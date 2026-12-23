@@ -4,6 +4,8 @@ import { SeoAuditPanel } from '@/views/seo/SeoAuditPanel'
 import { taskApi } from '@/api/taskApi'
 
 const mockMutate = jest.fn()
+const mockHistory = jest.fn(() => ({}))
+const mockDetail = jest.fn(() => ({}))
 jest.mock('next-intl', () => ({ useTranslations: () => (key) => key }))
 jest.mock('@/hooks/usePermissions', () => ({ usePermissions: () => ({ can: () => true }) }))
 jest.mock('@/hooks/useMutationDispatcher', () => ({ useMutationDispatcher: () => mockMutate }))
@@ -11,8 +13,8 @@ jest.mock('@/hooks/useAction', () => ({ useAction: () => ({ busy: false, run: (f
 jest.mock('@/api/agentApi', () => ({ useGetAgentsQuery: () => ({ currentData: { items: [] } }) }))
 jest.mock('@/api/taskApi', () => ({
   taskApi: { endpoints: { enqueueTask: 'enqueue', seoHandoff: 'handoff' } },
-  useGetTaskQuery: () => ({}),
-  useGetTasksQuery: () => ({}),
+  useGetTaskQuery: (id) => mockDetail(id),
+  useGetTasksQuery: () => mockHistory(),
   useGetSeoReportsQuery: () => ({}),
 }))
 jest.mock('@/api/websiteApi', () => ({
@@ -108,4 +110,42 @@ test('wizard remembers a single item target and extra criteria when going back',
       }),
     )
   })
+})
+
+test('previous reports open in a separate panel without interrupting the wizard', async () => {
+  mockHistory.mockReturnValue({
+    currentData: {
+      items: [
+        {
+          id: 'old-audit',
+          action: 'seo_audit',
+          state: 'completed',
+          created_at: '2026-03-01T10:00:00Z',
+        },
+      ],
+    },
+  })
+  mockDetail.mockImplementation((id) =>
+    id === 'old-audit'
+      ? { currentData: { id, website_id: 'site-1', state: 'completed', result: {} } }
+      : {},
+  )
+  render(<SeoAuditPanel site={{ id: 'site-1', name: 'Test site', seo_criteria: [] }} />)
+  const user = userEvent.setup()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: /seo_audit_posts/ }))
+  await user.click(screen.getByRole('button', { name: 'seo_audit_history' }))
+  const panel = await screen.findByRole('dialog', { name: 'seo_audit_history' })
+  expect(panel).toBeVisible()
+  await user.click(screen.getByRole('button', { name: /completed/ }))
+  expect(await screen.findByRole('link', { name: 'old-audi' })).toBeVisible()
+  await user.click(screen.getByRole('button', { name: 'seo_history_close' }))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /seo_audit_posts/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  expect(screen.queryByRole('link', { name: 'old-audi' })).not.toBeInTheDocument()
+  mockHistory.mockReturnValue({})
+  mockDetail.mockReturnValue({})
 })

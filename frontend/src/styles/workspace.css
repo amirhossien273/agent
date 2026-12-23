@@ -1663,3 +1663,22 @@ body {
 .seo-target-url { display: block; font-size: .75rem; color: var(--muted); overflow-wrap: anywhere; }
 .seo-review-targets { display: grid; gap: .5rem; max-block-size: 16rem; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
 .seo-review-targets li { padding: .5rem .75rem; border-radius: .75rem; background: var(--surface-raised); }
+.seo-panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+.seo-panel-heading h2 { margin: 0 0 .4rem; }
+.seo-panel-heading p { margin: 0; color: var(--muted); }
+.seo-history-trigger { flex: none; }
+.dialog-content.seo-history-panel {
+  width: min(60rem, calc(100% - 2rem));
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+.seo-history-panel h2 { margin: 0; }
+.seo-history-panel > p { margin: 0; color: var(--muted); }
+.seo-history-list { display: grid; gap: .5rem; max-block-size: min(16rem, 32vh); overflow-y: auto; }

@@ -328,6 +328,10 @@
     "review": "review"
   },
   "copy": {
+    "seo_history_close": "Close previous reports",
+    "seo_history_description": "Review previous SEO reports for {site}. Select a report to see its findings and compare results.",
+    "seo_history_empty": "There are no previous audits for this site yet.",
+    "seo_history_different_keyword": "The previous audit used a different keyword, so its status is not directly comparable. Previous keyword:",
     "seo_wizard_refresh_wp": "Refresh from WordPress",
     "seo_wizard_direct_wp": "These are published items fetched directly from your connected WordPress site: {site}.",
     "seo_wizard_multiple": "Choose pages or posts",
@@ -400,7 +404,7 @@
     "seo_audit_criteria_error": "Enter up to 10 unique criteria, each up to 300 characters.",
     "seo_audit_default_checks": "Default criteria",
     "seo_audit_run": "Save site criteria and run audit",
-    "seo_audit_history": "Audit history",
+    "seo_audit_history": "Previous reports",
     "seo_audit_select": "Select an audit",
     "seo_audit_results": "Items analyzed",
     "seo_audit_select_fix": "Select for remediation",
