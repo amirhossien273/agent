@@ -16,7 +16,11 @@ def summary(
 ):
     return {
         "collection": args.collection,
-        "scope": "single" if args.remote_id else "published",
+        "scope": "single"
+        if args.remote_id
+        else "selected"
+        if args.remote_ids
+        else "published",
         "total": total,
         "expected": expected,
         "phase": phase,
@@ -47,6 +51,8 @@ async def run_audit(ctx: ToolContext, args: SEOAuditInput) -> dict:
     ids = list(progress.get("ids", []))
     if args.remote_id:
         ids = [args.remote_id]
+    elif args.remote_ids:
+        ids = args.remote_ids
     elif progress.get("phase", "inventory") == "inventory":
         cursor = progress.get("page", 1)
         async with await ctx.wp() as wp:

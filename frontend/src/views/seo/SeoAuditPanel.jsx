@@ -17,7 +17,7 @@ import { SeoAuditWizard } from './SeoAuditWizard'
 
 const schema = z.object({
   collection: z.enum(['pages', 'posts']),
-  remote_id: z.string().optional(),
+  remote_ids: z.array(z.number().int().positive()).max(1000),
   keyword: z.string().max(180),
   criteria: z
     .string()
@@ -67,7 +67,7 @@ export function SeoAuditPanel({ site }) {
     resolver: zodResolver(schema),
     defaultValues: {
       collection: 'pages',
-      remote_id: '',
+      remote_ids: [],
       keyword: '',
       criteria: savedCriteria.join('\n'),
     },
@@ -113,7 +113,7 @@ export function SeoAuditPanel({ site }) {
               onClick={() => {
                 reset({
                   collection: 'pages',
-                  remote_id: '',
+                  remote_ids: [],
                   keyword: '',
                   criteria: savedCriteria.join('\n'),
                 })
@@ -150,7 +150,7 @@ export function SeoAuditPanel({ site }) {
                     website_id: site.id,
                     parameters: {
                       collection: values.collection,
-                      remote_id: values.remote_id ? Number(values.remote_id) : null,
+                      remote_ids: values.remote_ids.length ? values.remote_ids : null,
                       keyword: values.keyword.trim(),
                       custom_criteria: criteria,
                     },
@@ -205,7 +205,7 @@ export function SeoAuditPanel({ site }) {
               onClick={() => {
                 reset({
                   collection: 'pages',
-                  remote_id: '',
+                  remote_ids: [],
                   keyword: '',
                   criteria: report.custom_criteria.join('\n'),
                 })

@@ -17,8 +17,14 @@ jest.mock('@/api/taskApi', () => ({
 }))
 jest.mock('@/api/websiteApi', () => ({
   websiteApi: { endpoints: { updateSeoCriteria: 'criteria' } },
-  useGetWebsiteCollectionQuery: () => ({
-    currentData: { items: [{ id: 29, title: { rendered: 'Test page' } }], pages: 1 },
+  useGetWebsiteCollectionQuery: ({ page }) => ({
+    currentData: {
+      items:
+        page === 2
+          ? [{ id: 30, title: { rendered: 'Other page' }, link: 'https://example.com/other' }]
+          : [{ id: 29, title: { rendered: 'Test page' }, link: 'https://example.com/test' }],
+      pages: 2,
+    },
   }),
 }))
 
@@ -45,7 +51,7 @@ test('SEO page starts a first audit without choosing or creating an agent manual
         body: {
           action: 'seo_audit',
           website_id: 'site-1',
-          parameters: { collection: 'pages', remote_id: null, keyword: '', custom_criteria: [] },
+          parameters: { collection: 'pages', remote_ids: null, keyword: '', custom_criteria: [] },
         },
       }),
     )
@@ -60,11 +66,16 @@ test('wizard remembers a single item target and extra criteria when going back',
   const user = userEvent.setup()
   await user.click(screen.getByRole('button', { name: /seo_audit_posts/ }))
   await user.click(screen.getByRole('button', { name: 'nextStep' }))
-  await user.click(screen.getByRole('button', { name: /seo_wizard_single/ }))
+  await user.click(screen.getByRole('button', { name: /seo_wizard_multiple/ }))
+  expect(screen.queryByLabelText('seo_audit_search')).not.toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: /Test page/ }))
+  await user.click(screen.getByRole('button', { name: 'seo_audit_next' }))
+  await user.click(screen.getByRole('button', { name: /Other page/ }))
   await user.click(screen.getByRole('button', { name: 'nextStep' }))
   await user.type(screen.getByLabelText('seo_audit_keyword'), 'SEO')
   await user.click(screen.getByRole('button', { name: 'previousStep' }))
+  expect(screen.getByRole('button', { name: /Other page/ })).toHaveAttribute('aria-pressed', 'true')
+  await user.click(screen.getByRole('button', { name: 'seo_audit_previous' }))
   expect(screen.getByRole('button', { name: /Test page/ })).toHaveAttribute('aria-pressed', 'true')
   await user.click(screen.getByRole('button', { name: 'nextStep' }))
   expect(screen.getByLabelText('seo_audit_keyword')).toHaveValue('SEO')
@@ -89,7 +100,7 @@ test('wizard remembers a single item target and extra criteria when going back',
           website_id: 'site-1',
           parameters: {
             collection: 'posts',
-            remote_id: 29,
+            remote_ids: [29, 30],
             keyword: 'SEO',
             custom_criteria: ['Check examples'],
           },

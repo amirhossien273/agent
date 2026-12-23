@@ -1659,3 +1659,7 @@ body {
   .seo-choice-grid { grid-template-columns: minmax(0, 1fr); }
   .seo-choice { min-block-size: 0; }
 }
+.seo-target-details { display: grid; gap: .25rem; min-inline-size: 0; color: var(--ink); }
+.seo-target-url { display: block; font-size: .75rem; color: var(--muted); overflow-wrap: anywhere; }
+.seo-review-targets { display: grid; gap: .5rem; max-block-size: 16rem; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+.seo-review-targets li { padding: .5rem .75rem; border-radius: .75rem; background: var(--surface-raised); }

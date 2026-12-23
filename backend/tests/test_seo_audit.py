@@ -253,6 +253,71 @@ async def test_direct_remediation_rejected(api):
     assert response.status_code == 403
 
 
+async def test_selected_items_are_audited_in_resumable_batches(api, monkeypatch):
+    _, _, headers = await signup(api)
+    site = await website(api, headers)
+    selected = [29, 33, 45, 59, 61, 77]
+    received = []
+
+    class WordPress:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_):
+            pass
+
+        async def list_items(self, *_args, **_kwargs):
+            raise AssertionError(
+                "A selected-items audit must not inventory the whole site."
+            )
+
+        async def get_one(self, collection, identifier):
+            assert collection == "pages" and identifier in selected
+            received.append(identifier)
+            return {**ITEM, "id": identifier}
+
+    async def wp(*_):
+        return WordPress()
+
+    async def model(*_):
+        return Model()
+
+    monkeypatch.setattr(tool_context, "client_for", wp)
+    monkeypatch.setattr(tool_context, "provider_for", model)
+    body = {"website_id": site, "action": "seo_audit"}
+    for invalid in (
+        {"remote_ids": []},
+        {"remote_ids": [29, 29]},
+        {"remote_ids": [29, -1]},
+        {"remote_id": 29, "remote_ids": [33]},
+    ):
+        rejected = await api.post(
+            "/api/v1/tasks", headers=headers, json={**body, "parameters": invalid}
+        )
+        assert rejected.status_code == 422, rejected.text
+    response = await api.post(
+        "/api/v1/tasks",
+        headers=headers,
+        json={**body, "parameters": {"collection": "pages", "remote_ids": selected}},
+    )
+    assert response.status_code == 202, response.text
+    task_id = response.json()["id"]
+    await AgentEngine().run(*(await claim("seo-selected")))
+    first = (await api.get(f"/api/v1/tasks/{task_id}", headers=headers)).json()
+    assert first["state"] == "pending"
+    assert first["result"]["seo_audit"]["total"] == 5
+    await AgentEngine().run(*(await claim("seo-selected")))
+    final = (await api.get(f"/api/v1/tasks/{task_id}", headers=headers)).json()
+    assert final["state"] == "completed"
+    assert final["result"]["seo_audit"]["total"] == len(selected)
+    assert final["result"]["seo_audit"]["scope"] == "selected"
+    reports = (
+        await api.get(f"/api/v1/tasks/{task_id}/seo-reports", headers=headers)
+    ).json()
+    assert [row["remote_id"] for row in reports["items"]] == selected
+    assert received == selected
+
+
 async def test_default_seo_agent_is_provisioned_once_and_respects_disable(api):
     _, _, headers = await signup(api)
     site = await website(api, headers)

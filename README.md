@@ -84,7 +84,7 @@ Open **SEO Agent** for the selected website. The backend automatically uses the 
 enabled read-only SEO agent or provisions a default one on first audit; no selection is needed. A manager can disable or configure it in Agents. Run the existing
 Alembic upgrade before using the feature. Existing agents remain content agents.
 
-Choose a published WordPress page or post, or audit all published items of the chosen type
+Choose one or more published WordPress pages or posts from the list, or audit all published items of the chosen type
 (the worker follows WordPress pagination). Ten built-in checks cover technical and semantic SEO;
 save up to ten unique expert criteria per website; they are automatically snapshotted for each run. Results distinguish passed, failed and unknown
 checks, with evidence and recommendations. SEO metadata and target keywords that WordPress

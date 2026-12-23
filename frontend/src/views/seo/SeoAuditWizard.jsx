@@ -30,7 +30,7 @@ export function SeoAuditWizard({ form, site, busy, onFinish }) {
     formState: { errors },
   } = form
   const collection = useWatch({ control, name: 'collection' })
-  const remoteId = useWatch({ control, name: 'remote_id' })
+  const remoteIds = useWatch({ control, name: 'remote_ids' }) || []
   const keyword = useWatch({ control, name: 'keyword' })
   const criteriaValue = useWatch({ control, name: 'criteria' })
   const criteria = (criteriaValue || '')
@@ -38,13 +38,12 @@ export function SeoAuditWizard({ form, site, busy, onFinish }) {
     .map((line) => line.trim())
     .filter(Boolean)
   const [targetMode, setTargetMode] = useState('')
-  const [targetTitle, setTargetTitle] = useState('')
-  const [search, setSearch] = useState('')
+  const [selectedTargets, setSelectedTargets] = useState({})
   const [page, setPage] = useState(1)
   const [draft, setDraft] = useState('')
   const items = useGetWebsiteCollectionQuery(
-    { id: site.id, collection, page, search, limit: 20 },
-    { skip: targetMode !== 'single' },
+    { id: site.id, collection, page, limit: 20 },
+    { skip: targetMode !== 'selected' },
   )
   const steps = [
     {
@@ -56,7 +55,7 @@ export function SeoAuditWizard({ form, site, busy, onFinish }) {
     {
       title: copy('seo_wizard_target_question'),
       shortTitle: copy('seo_wizard_target_step'),
-      fields: ['remote_id'],
+      fields: ['remote_ids'],
       description: copy('seo_wizard_target_help'),
     },
     {
@@ -79,7 +78,9 @@ export function SeoAuditWizard({ form, site, busy, onFinish }) {
   ]
   const collectionLabel = copy(collection === 'pages' ? 'seo_audit_pages' : 'seo_audit_posts')
   const targetLabel =
-    targetMode === 'all' ? copy('seo_audit_all') : targetTitle || (remoteId ? '#' + remoteId : '—')
+    targetMode === 'all'
+      ? copy('seo_audit_all')
+      : copy('seo_wizard_selected_count', { count: remoteIds.length })
   const keywordLabel = keyword?.trim() || copy('seo_wizard_keyword_auto')
   const criteriaLabel = copy('seo_wizard_criteria_count', { count: criteria.length })
   const answers = [collectionLabel, targetLabel, keywordLabel, criteriaLabel]
@@ -87,18 +88,36 @@ export function SeoAuditWizard({ form, site, busy, onFinish }) {
   function chooseCollection(value) {
     if (collection === value) return
     setValue('collection', value, { shouldValidate: true })
-    setValue('remote_id', '')
+    setValue('remote_ids', [])
     setTargetMode('')
-    setTargetTitle('')
-    setSearch('')
+    setSelectedTargets({})
     setPage(1)
   }
   function chooseTarget(mode) {
     setTargetMode(mode)
     if (mode === 'all') {
-      setValue('remote_id', '')
-      setTargetTitle('')
+      setValue('remote_ids', [])
+      setSelectedTargets({})
     }
+  }
+  function toggleTarget(row) {
+    const id = Number(row.id)
+    if (!Number.isSafeInteger(id) || id <= 0) return
+    const next = remoteIds.includes(id)
+      ? remoteIds.filter((value) => value !== id)
+      : [...remoteIds, id]
+    if (next.length > 1000) return
+    setValue('remote_ids', next, { shouldValidate: true })
+    setSelectedTargets((previous) => {
+      const result = { ...previous }
+      if (remoteIds.includes(id)) delete result[id]
+      else
+        result[id] = {
+          title: row.title?.rendered || row.title?.raw || '#' + id,
+          url: row.link || '',
+        }
+      return result
+    })
   }
   function addCriterion() {
     if (!canAdd) return
@@ -118,7 +137,9 @@ export function SeoAuditWizard({ form, site, busy, onFinish }) {
         busy={busy}
         finish={copy('seo_audit_run')}
         ready={(index) =>
-          (index !== 1 || targetMode === 'all' || (targetMode === 'single' && Boolean(remoteId))) &&
+          (index !== 1 ||
+            targetMode === 'all' ||
+            (targetMode === 'selected' && remoteIds.length > 0)) &&
           (index !== 3 || !draft.trim())
         }
         onFinish={onFinish}
@@ -157,11 +178,11 @@ export function SeoAuditWizard({ form, site, busy, onFinish }) {
               <>
                 <div className="seo-choice-grid">
                   <Choice
-                    pressed={targetMode === 'single'}
+                    pressed={targetMode === 'selected'}
                     icon="search"
-                    label={copy('seo_wizard_single')}
-                    description={copy('seo_wizard_single_help')}
-                    onClick={() => chooseTarget('single')}
+                    label={copy('seo_wizard_multiple')}
+                    description={copy('seo_wizard_multiple_help')}
+                    onClick={() => chooseTarget('selected')}
                   />
                   <Choice
                     pressed={targetMode === 'all'}
@@ -171,18 +192,12 @@ export function SeoAuditWizard({ form, site, busy, onFinish }) {
                     onClick={() => chooseTarget('all')}
                   />
                 </div>
-                {targetMode === 'single' && (
+                {targetMode === 'selected' && (
                   <div className="stack">
-                    <label>
-                      {copy('seo_audit_search')}
-                      <input
-                        value={search}
-                        onChange={(event) => {
-                          setSearch(event.target.value)
-                          setPage(1)
-                        }}
-                      />
-                    </label>
+                    <p className="seo-selection">{targetLabel}</p>
+                    {remoteIds.length >= 1000 && (
+                      <p role="status">{copy('seo_wizard_selection_limit')}</p>
+                    )}
                     {items.isError ? (
                       <p role="alert">{copy('seo_audit_page_error')}</p>
                     ) : items.isFetching ? (
@@ -196,14 +211,24 @@ export function SeoAuditWizard({ form, site, busy, onFinish }) {
                             key={row.id}
                             type="button"
                             className="seo-target"
-                            aria-pressed={remoteId === String(row.id)}
-                            onClick={() => {
-                              setValue('remote_id', String(row.id), { shouldValidate: true })
-                              setTargetTitle(title)
-                            }}
+                            aria-pressed={remoteIds.includes(Number(row.id))}
+                            disabled={
+                              remoteIds.length >= 1000 && !remoteIds.includes(Number(row.id))
+                            }
+                            onClick={() => toggleTarget(row)}
                           >
-                            <bdi>{title}</bdi>
-                            <span>#{row.id}</span>
+                            <span className="seo-target-details">
+                              <bdi>{title}</bdi>
+                              <bdi className="seo-target-url">{row.link || '#' + row.id}</bdi>
+                            </span>
+                            <MaterialSymbol
+                              name={
+                                remoteIds.includes(Number(row.id))
+                                  ? 'check_box'
+                                  : 'check_box_outline_blank'
+                              }
+                              size={22}
+                            />
                           </button>
                         )
                       })}
@@ -232,10 +257,27 @@ export function SeoAuditWizard({ form, site, busy, onFinish }) {
                         {copy('seo_audit_next')}
                       </Button>
                     </div>
-                    {remoteId && (
-                      <p className="seo-selection">
-                        {copy('seo_wizard_selected')}: <bdi>{targetLabel}</bdi>
-                      </p>
+                    {remoteIds.length > 0 && (
+                      <ul
+                        className="seo-criteria-list"
+                        aria-label={copy('seo_wizard_selected_pages')}
+                      >
+                        {remoteIds.map((id) => (
+                          <li key={id}>
+                            <bdi>{selectedTargets[id]?.title || '#' + id}</bdi>
+                            <button
+                              type="button"
+                              className="icon"
+                              aria-label={copy('seo_wizard_remove', {
+                                criterion: selectedTargets[id]?.title || id,
+                              })}
+                              onClick={() => toggleTarget({ id })}
+                            >
+                              <MaterialSymbol name="close" size={18} />
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
                     )}
                   </div>
                 )}
@@ -329,6 +371,16 @@ export function SeoAuditWizard({ form, site, busy, onFinish }) {
                     [copy('seo_wizard_criteria_step'), criteriaLabel],
                   ]}
                 />
+                {remoteIds.length > 0 && (
+                  <ul className="seo-review-targets">
+                    {remoteIds.map((id) => (
+                      <li key={id}>
+                        <bdi>{selectedTargets[id]?.title || '#' + id}</bdi>
+                        <bdi className="seo-target-url">{selectedTargets[id]?.url || '#' + id}</bdi>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {criteria.length > 0 && (
                   <ul className="seo-check-list">
                     {criteria.map((criterion) => (

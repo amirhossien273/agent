@@ -328,6 +328,11 @@
     "review": "نیاز به بررسی"
   },
   "copy": {
+    "seo_wizard_multiple": "انتخاب صفحات یا نوشته‌ها",
+    "seo_wizard_multiple_help": "یک یا چند مورد رو از فهرست واقعی سایت انتخاب کن.",
+    "seo_wizard_selected_count": "{count} مورد انتخاب شده",
+    "seo_wizard_selected_pages": "موارد انتخاب‌شده",
+    "seo_wizard_selection_limit": "حداکثر ۱۰۰۰ مورد انتخاب کن یا همه موارد منتشرشده رو بزن.",
     "seo_wizard_connect_site": "برای شروع تحلیل، اول یک سایت وردپرس فعال رو متصل یا انتخاب کن.",
     "seo_wizard_legacy_reports": "سئوی محتوای تولیدشده",
     "seo_wizard_intro": "سلام! من ایجنت سئوی تو هستم. بیا با هم تحلیل {site} رو آماده کنیم.",
@@ -336,7 +341,7 @@
     "seo_wizard_kind_help": "نوع محتوایی که می‌خوای بررسی کنم رو انتخاب کن.",
     "seo_wizard_target_question": "کدوم بخش سایت رو بررسی کنم؟",
     "seo_wizard_target_step": "هدف تحلیل",
-    "seo_wizard_target_help": "یک مورد مشخص انتخاب کن یا همه موارد منتشرشده از این نوع رو بسپار به من.",
+    "seo_wizard_target_help": "یک یا چند صفحه یا نوشته رو انتخاب کن، یا همه موارد منتشرشده رو بسپار به من.",
     "seo_wizard_keyword_question": "کلمهٔ کلیدی خاصی مدنظرته؟",
     "seo_wizard_keyword_step": "کلمه کلیدی",
     "seo_wizard_keyword_help": "اگه خالی بذاری، در صورت دسترسی از کلمهٔ کلیدی ذخیره‌شده در وردپرس استفاده می‌کنم؛ وگرنه نتیجه‌اش نامشخص می‌مونه.",

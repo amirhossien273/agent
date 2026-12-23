@@ -1,7 +1,7 @@
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 
 from app.schemas.common import Input
 from app.schemas.responses import ResponseSchema, ResponseTimestamp
@@ -24,7 +24,20 @@ class SEOChecklistInput(Input):
 class SEOAuditInput(SEOChecklistInput):
     collection: Literal["pages", "posts"] = "pages"
     remote_id: int | None = Field(None, gt=0)
+    remote_ids: list[Annotated[int, Field(gt=0, strict=True)]] | None = Field(
+        None, min_length=1, max_length=1000
+    )
     keyword: str = Field("", max_length=180)
+
+    @model_validator(mode="after")
+    def unique_targets(self):
+        if self.remote_id is not None and self.remote_ids is not None:
+            raise ValueError("Provide either one target or a list of targets.")
+        if self.remote_ids is not None and len(set(self.remote_ids)) != len(
+            self.remote_ids
+        ):
+            raise ValueError("Select each WordPress item only once.")
+        return self
 
 
 class SEOFinding(Input):
