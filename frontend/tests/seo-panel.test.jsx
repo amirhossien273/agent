@@ -17,7 +17,7 @@ jest.mock('@/api/taskApi', () => ({
 }))
 jest.mock('@/api/websiteApi', () => ({
   websiteApi: { endpoints: { updateSeoCriteria: 'criteria' } },
-  useGetWebsiteCollectionQuery: ({ page }) => ({
+  useGetSeoTargetsQuery: ({ page }) => ({
     currentData: {
       items:
         page === 2
@@ -66,7 +66,7 @@ test('wizard remembers a single item target and extra criteria when going back',
   const user = userEvent.setup()
   await user.click(screen.getByRole('button', { name: /seo_audit_posts/ }))
   await user.click(screen.getByRole('button', { name: 'nextStep' }))
-  await user.click(screen.getByRole('button', { name: /seo_wizard_multiple/ }))
+  expect(screen.getByRole('button', { name: /Test page/ })).toBeVisible()
   expect(screen.queryByLabelText('seo_audit_search')).not.toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: /Test page/ }))
   await user.click(screen.getByRole('button', { name: 'seo_audit_next' }))

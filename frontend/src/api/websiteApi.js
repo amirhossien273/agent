@@ -18,6 +18,10 @@ export const websiteApi = baseApi.injectEndpoints({
       }),
       providesTags: (_result, _error, { id }) => [{ type: 'Website', id }],
     }),
+    getSeoTargets: builder.query({
+      query: ({ id, ...params }) => ({ url: endpoints.website(id) + '/seo-targets', params }),
+      providesTags: (_result, _error, { id }) => [{ type: 'Website', id }],
+    }),
     createWebsite: builder.mutation({
       query: (body) => ({ url: endpoints.websites, method: 'POST', body }),
       invalidatesTags: ['Website', 'Overview', 'Activity'],
@@ -45,4 +49,9 @@ export const websiteApi = baseApi.injectEndpoints({
   }),
 })
 
-export const { useGetWebsitesQuery, useGetWebsiteQuery, useGetWebsiteCollectionQuery } = websiteApi
+export const {
+  useGetWebsitesQuery,
+  useGetWebsiteQuery,
+  useGetWebsiteCollectionQuery,
+  useGetSeoTargetsQuery,
+} = websiteApi

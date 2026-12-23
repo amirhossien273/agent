@@ -128,6 +128,31 @@ class WebsiteService:
                 collection, page=page, per_page=limit, **params
             )
 
+    async def seo_targets(
+        self,
+        site_id: UUID,
+        collection: Literal["pages", "posts"],
+        scope: Scope,
+        page: int = 1,
+        limit: int = 20,
+    ) -> dict:
+        scope.require("editor")
+        site = await require_scoped(self.repository, scope.workspace_id, site_id)
+        if not site.active:
+            raise AppError(
+                409, "website_inactive", "The website connection is inactive."
+            )
+        async with await client_for(self.repository.session, site) as client:
+            return await client.list_items(
+                collection,
+                page=page,
+                per_page=limit,
+                status="publish",
+                orderby="id",
+                order="asc",
+                _fields="id,title,link,status",
+            )
+
     async def delete_website(self, site_id: UUID, scope: Scope) -> None:
         scope.require("manager")
         site = await require_scoped(

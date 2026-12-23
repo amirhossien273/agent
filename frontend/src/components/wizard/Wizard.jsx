@@ -83,7 +83,18 @@ export function WizardFooter(props) {
   )
 }
 
-export function Wizard({ form, steps, children, onFinish, footer, busy, ready, cancel, finish }) {
+export function Wizard({
+  form,
+  steps,
+  children,
+  onFinish,
+  footer,
+  busy,
+  ready,
+  cancel,
+  finish,
+  onStepChange,
+}) {
   const [index, setIndex] = useState(0)
   const heading = useRef(null)
   const activated = useRef(false)
@@ -103,6 +114,7 @@ export function Wizard({ form, steps, children, onFinish, footer, busy, ready, c
       if (!fields.length || (await form.trigger(fields, { shouldFocus: true }))) {
         activated.current = true
         setIndex(index + 1)
+        onStepChange?.(index + 1)
       }
     }
   }
@@ -124,6 +136,7 @@ export function Wizard({ form, steps, children, onFinish, footer, busy, ready, c
           goBack={() => {
             activated.current = true
             setIndex(index - 1)
+            onStepChange?.(index - 1)
           }}
         />
       </form>

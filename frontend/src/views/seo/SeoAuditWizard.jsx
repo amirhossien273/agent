@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useWatch } from 'react-hook-form'
 import { useCopy } from '@/i18n/useCopy'
-import { useGetWebsiteCollectionQuery } from '@/api/websiteApi'
+import { useGetSeoTargetsQuery } from '@/api/websiteApi'
 import { Button } from '@/components/ui/Button'
 import { MaterialSymbol } from '@/components/ui/MaterialSymbol'
 import { Wizard, WizardReview } from '@/components/wizard/Wizard'
@@ -37,13 +37,14 @@ export function SeoAuditWizard({ form, site, busy, onFinish }) {
     .split('\n')
     .map((line) => line.trim())
     .filter(Boolean)
-  const [targetMode, setTargetMode] = useState('')
+  const [targetMode, setTargetMode] = useState('selected')
+  const [activeStep, setActiveStep] = useState(0)
   const [selectedTargets, setSelectedTargets] = useState({})
   const [page, setPage] = useState(1)
   const [draft, setDraft] = useState('')
-  const items = useGetWebsiteCollectionQuery(
+  const items = useGetSeoTargetsQuery(
     { id: site.id, collection, page, limit: 20 },
-    { skip: targetMode !== 'selected' },
+    { skip: activeStep !== 1 || targetMode !== 'selected', refetchOnMountOrArgChange: true },
   )
   const steps = [
     {
@@ -89,7 +90,7 @@ export function SeoAuditWizard({ form, site, busy, onFinish }) {
     if (collection === value) return
     setValue('collection', value, { shouldValidate: true })
     setValue('remote_ids', [])
-    setTargetMode('')
+    setTargetMode('selected')
     setSelectedTargets({})
     setPage(1)
   }
@@ -142,6 +143,7 @@ export function SeoAuditWizard({ form, site, busy, onFinish }) {
             (targetMode === 'selected' && remoteIds.length > 0)) &&
           (index !== 3 || !draft.trim())
         }
+        onStepChange={setActiveStep}
         onFinish={onFinish}
       >
         {(index) => (
@@ -194,7 +196,20 @@ export function SeoAuditWizard({ form, site, busy, onFinish }) {
                 </div>
                 {targetMode === 'selected' && (
                   <div className="stack">
-                    <p className="seo-selection">{targetLabel}</p>
+                    <div className="split">
+                      <p className="seo-selection">{targetLabel}</p>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        disabled={items.isFetching}
+                        onClick={() => items.refetch()}
+                      >
+                        {copy('seo_wizard_refresh_wp')}
+                      </Button>
+                    </div>
+                    <p className="muted">
+                      {copy('seo_wizard_direct_wp', { site: site.name || site.url || '' })}
+                    </p>
                     {remoteIds.length >= 1000 && (
                       <p role="status">{copy('seo_wizard_selection_limit')}</p>
                     )}

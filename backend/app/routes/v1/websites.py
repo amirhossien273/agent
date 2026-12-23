@@ -97,6 +97,18 @@ async def put_seo_criteria(
     return await controller.put_seo_criteria(site_id, body, scope)
 
 
+@router.get("/{site_id}/seo-targets", response_model=RemoteCollectionResponse)
+async def seo_targets(
+    site_id: UUID,
+    controller: WebsiteControllerDep,
+    scope: CurrentScope,
+    collection: Literal["pages", "posts"] = "pages",
+    page: Annotated[int, Query(ge=1)] = 1,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> dict:
+    return await controller.seo_targets(site_id, collection, scope, page, limit)
+
+
 @router.get("/{site_id}/{collection}", response_model=RemoteCollectionResponse)
 async def list_remote(
     site_id: UUID,

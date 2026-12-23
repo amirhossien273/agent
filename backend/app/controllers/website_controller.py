@@ -61,6 +61,16 @@ class WebsiteController:
             site_id, collection, scope, page, limit, search
         )
 
+    async def seo_targets(
+        self,
+        site_id: UUID,
+        collection: Literal["pages", "posts"],
+        scope: Scope,
+        page: int,
+        limit: int,
+    ) -> dict:
+        return await self.service.seo_targets(site_id, collection, scope, page, limit)
+
     async def delete_website(self, site_id: UUID, scope: Scope) -> Response:
         await self.service.delete_website(site_id, scope)
         return Response(status_code=204)

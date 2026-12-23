@@ -328,6 +328,8 @@
     "review": "نیاز به بررسی"
   },
   "copy": {
+    "seo_wizard_refresh_wp": "بازخوانی از وردپرس",
+    "seo_wizard_direct_wp": "این فهرست موارد منتشرشده مستقیماً از وردپرس سایت متصل‌شدهٔ {site} دریافت می‌شه.",
     "seo_wizard_multiple": "انتخاب صفحات یا نوشته‌ها",
     "seo_wizard_multiple_help": "یک یا چند مورد رو از فهرست واقعی سایت انتخاب کن.",
     "seo_wizard_selected_count": "{count} مورد انتخاب شده",

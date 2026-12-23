@@ -6,6 +6,7 @@ from test_database import signup, website
 
 from app.agents.engine import AgentEngine
 from app.schemas.seo_schema import SemanticFindings
+from app.services import website_service
 from app.services.seo_audit_service import audit_page
 from app.tools import context as tool_context
 from app.tools.content.rewrite_wordpress import WordPressRevision
@@ -339,3 +340,62 @@ async def test_default_seo_agent_is_provisioned_once_and_respects_disable(api):
     invalid = await api.post("/api/v1/tasks", headers=headers, json=body)
     assert invalid.status_code == 409, invalid.text
     assert len((await api.get("/api/v1/agents", headers=headers)).json()["items"]) == 1
+
+
+async def test_seo_target_catalog_reads_live_wordpress_collection(api, monkeypatch):
+    _, _, headers = await signup(api)
+    site = await website(api, headers)
+    calls = []
+
+    class WordPress:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_):
+            pass
+
+        async def list_items(self, collection, **kwargs):
+            calls.append((collection, kwargs))
+            return {
+                "items": [
+                    {
+                        "id": 29,
+                        "title": {"rendered": "About"},
+                        "link": "https://wordpress.example/about",
+                        "status": "publish",
+                    }
+                ],
+                "page": 1,
+                "per_page": 20,
+                "total": 1,
+                "pages": 1,
+            }
+
+    async def wp(*_):
+        return WordPress()
+
+    monkeypatch.setattr(website_service, "client_for", wp)
+    response = await api.get(
+        f"/api/v1/websites/{site}/seo-targets",
+        headers=headers,
+        params={"collection": "pages"},
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["items"][0]["link"] == "https://wordpress.example/about"
+    assert calls == [
+        (
+            "pages",
+            {
+                "page": 1,
+                "per_page": 20,
+                "status": "publish",
+                "orderby": "id",
+                "order": "asc",
+                "_fields": "id,title,link,status",
+            },
+        )
+    ]
+    _, _, other = await signup(api)
+    blocked = await api.get(f"/api/v1/websites/{site}/seo-targets", headers=other)
+    assert blocked.status_code == 404
+    assert len(calls) == 1

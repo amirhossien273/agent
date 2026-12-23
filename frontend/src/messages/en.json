@@ -328,6 +328,8 @@
     "review": "review"
   },
   "copy": {
+    "seo_wizard_refresh_wp": "Refresh from WordPress",
+    "seo_wizard_direct_wp": "These are published items fetched directly from your connected WordPress site: {site}.",
     "seo_wizard_multiple": "Choose pages or posts",
     "seo_wizard_multiple_help": "Select one or several items from the website list.",
     "seo_wizard_selected_count": "{count} items selected",
