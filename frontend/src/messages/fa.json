@@ -752,6 +752,17 @@
     "strategy_status_not_applicable": "نامرتبط",
     "strategy_revision": "اصلاح محتوای موجود",
     "strategy_article": "مقاله جدید",
-    "strategy_page": "برگه جدید"
+    "strategy_page": "برگه جدید",
+    "strategy_step_goal": "هدف",
+    "strategy_step_source": "منابع تحلیل",
+    "strategy_step_scope": "بازه و تعداد",
+    "strategy_step_review": "مرور نهایی",
+    "strategy_goal_help": "هدفت از سایت رو انتخاب کن یا به زبان خودت توضیح بده.",
+    "strategy_goal_examples": "هدف‌های پیشنهادی",
+    "strategy_goal_launch": "راه‌اندازی و تکمیل سایت",
+    "strategy_goal_leads": "جذب مشتری و معرفی خدمات",
+    "strategy_goal_authority": "افزایش اعتبار و رشد محتوایی",
+    "strategy_goal_placeholder": "مثلاً می‌خوام سایت شرکت را تکمیل کنم، خدماتم را معرفی کنم و مشتری جدید جذب کنم…",
+    "strategy_audience_placeholder": "مثلاً صاحبان کسب‌وکارهای کوچک"
   }
 }

@@ -1688,3 +1688,45 @@ body {
   background-size: contain;
   background-position: center;
 }
+
+/* Spacious strategist flow, aligned with the guided SEO experience. */
+.strategy-conversation {
+  inline-size: 100%;
+  max-inline-size: 74rem;
+  margin-inline: auto;
+  min-inline-size: 0;
+}
+.strategy-conversation .wizard {
+  inline-size: 100%;
+  max-inline-size: none;
+  gap: clamp(.85rem, 2vw, 1.65rem);
+}
+.strategy-conversation .wizard-body {
+  padding: clamp(1.2rem, 3vw, 2.4rem);
+  gap: 1.45rem;
+}
+.strategy-conversation .wizard-body h2 {
+  font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+}
+.strategy-goal-step { gap: 1.2rem; }
+.strategy-goal-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: .75rem;
+}
+.strategy-goal-choice { min-block-size: 6rem; }
+.strategy-goal-input {
+  width: 100%;
+  min-block-size: 11rem;
+  padding: 1rem 1.1rem;
+  font-size: 1rem;
+  line-height: 1.9;
+  border-radius: 1rem;
+}
+.strategy-audience-field { font-size: .95rem; }
+.strategy-audience-field input { min-block-size: 3rem; padding-inline: 1rem; }
+@media (max-width: 700px) {
+  .strategy-conversation .wizard-body { padding: 1.1rem; }
+  .strategy-goal-options { grid-template-columns: 1fr; }
+  .strategy-goal-choice { min-block-size: 0; grid-template-columns: auto 1fr; align-items: center; }
+}

@@ -8,6 +8,7 @@ import { useWebsiteContext } from '@/hooks/useWebsiteContext'
 import { usePermissions } from '@/hooks/usePermissions'
 import { Header, TaskLink } from '@/components/common'
 import { Button } from '@/components/ui/Button'
+import { MaterialSymbol } from '@/components/ui/MaterialSymbol'
 import { Wizard, WizardReview } from '@/components/wizard/Wizard'
 import { routes } from '@/constants/routes'
 import { useGetTasksQuery, useGetTaskQuery } from '@/api/taskApi'
@@ -27,10 +28,23 @@ function StrategyWizard({ site, audits, onStarted }) {
   const [start, result] = useStartStrategyMutation()
   const key = useRef(null)
   const steps = [
-    { title: copy('strategy_goal'), fields: ['goal', 'audience'] },
-    { title: copy('strategy_source'), fields: ['audit_task_id'] },
-    { title: copy('strategy_scope'), fields: ['timeframe_days', 'item_count'] },
-    { title: copy('strategy_review') },
+    {
+      title: copy('strategy_goal'),
+      shortTitle: copy('strategy_step_goal'),
+      description: copy('strategy_goal_help'),
+      fields: ['goal', 'audience'],
+    },
+    {
+      title: copy('strategy_source'),
+      shortTitle: copy('strategy_step_source'),
+      fields: ['audit_task_id'],
+    },
+    {
+      title: copy('strategy_scope'),
+      shortTitle: copy('strategy_step_scope'),
+      fields: ['timeframe_days', 'item_count'],
+    },
+    { title: copy('strategy_review'), shortTitle: copy('strategy_step_review') },
   ]
   async function submit(body) {
     key.current ||= crypto.randomUUID()
@@ -52,93 +66,125 @@ function StrategyWizard({ site, audits, onStarted }) {
     }
   }
   return (
-    <Wizard
-      form={form}
-      steps={steps}
-      onFinish={submit}
-      busy={result.isLoading}
-      finish={copy('strategy_create')}
-      ready={(index) => index !== 0 || Boolean(values.goal.trim())}
-      footer={
-        result.isError && (
-          <p role="alert">{result.error?.data?.error?.message || copy('strategy_error')}</p>
-        )
-      }
-    >
-      {(index) =>
-        index === 1 ? (
-          <div className="stack">
-            {audits.isLoading && <p>{copy('strategy_loading')}</p>}
-            {audits.isError && <p role="alert">{copy('strategy_error')}</p>}
-            <label>
-              {copy('strategy_choose_report')}
-              <select {...form.register('audit_task_id')}>
-                <option value="">{copy('strategy_auto_report')}</option>
-                {(audits.currentData?.items || []).map((audit) => (
-                  <option key={audit.id} value={audit.id}>
-                    {new Date(audit.created_at).toLocaleString()} · {audit.id.slice(0, 8)}
-                  </option>
+    <div className="strategy-conversation">
+      <Wizard
+        form={form}
+        steps={steps}
+        onFinish={submit}
+        busy={result.isLoading}
+        finish={copy('strategy_create')}
+        ready={(index) => index !== 0 || Boolean(values.goal.trim())}
+        footer={
+          result.isError && (
+            <p role="alert">{result.error?.data?.error?.message || copy('strategy_error')}</p>
+          )
+        }
+      >
+        {(index) =>
+          index === 1 ? (
+            <div className="stack">
+              {audits.isLoading && <p>{copy('strategy_loading')}</p>}
+              {audits.isError && <p role="alert">{copy('strategy_error')}</p>}
+              <label>
+                {copy('strategy_choose_report')}
+                <select {...form.register('audit_task_id')}>
+                  <option value="">{copy('strategy_auto_report')}</option>
+                  {(audits.currentData?.items || []).map((audit) => (
+                    <option key={audit.id} value={audit.id}>
+                      {new Date(audit.created_at).toLocaleString()} · {audit.id.slice(0, 8)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {!audits.isLoading && !audits.isError && !audits.currentData?.items?.length && (
+                <p>{copy('strategy_no_reports')}</p>
+              )}
+              <p className="muted">{copy('strategy_source_limit')}</p>
+            </div>
+          ) : index === 0 ? (
+            <div className="strategy-goal-step stack">
+              <div className="strategy-goal-options" aria-label={copy('strategy_goal_examples')}>
+                {[
+                  ['launch', 'language'],
+                  ['leads', 'trending_up'],
+                  ['authority', 'auto_stories'],
+                ].map(([kind, icon]) => (
+                  <button
+                    key={kind}
+                    type="button"
+                    className="seo-choice strategy-goal-choice"
+                    aria-pressed={values.goal === copy('strategy_goal_' + kind)}
+                    onClick={() =>
+                      form.setValue('goal', copy('strategy_goal_' + kind), {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      })
+                    }
+                  >
+                    <MaterialSymbol name={icon} size={26} />
+                    <strong>{copy('strategy_goal_' + kind)}</strong>
+                  </button>
                 ))}
-              </select>
-            </label>
-            {!audits.isLoading && !audits.isError && !audits.currentData?.items?.length && (
-              <p>{copy('strategy_no_reports')}</p>
-            )}
-            <p className="muted">{copy('strategy_source_limit')}</p>
-          </div>
-        ) : index === 0 ? (
-          <div className="stack">
-            <label>
-              {copy('strategy_goal')}
+              </div>
               <textarea
+                className="strategy-goal-input"
+                aria-label={copy('strategy_goal')}
+                placeholder={copy('strategy_goal_placeholder')}
+                rows={6}
+                dir="auto"
                 maxLength={1000}
                 {...form.register('goal', { required: true, maxLength: 1000 })}
               />
-            </label>
-            <label>
-              {copy('strategy_audience')}
-              <input maxLength={1000} {...form.register('audience')} />
-            </label>
-          </div>
-        ) : index === 2 ? (
-          <div className="stack">
-            <label>
-              {copy('strategy_days')}
-              <select {...form.register('timeframe_days', { valueAsNumber: true })}>
-                {[7, 30, 60, 90, 180].map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              {copy('strategy_count')}
-              <select {...form.register('item_count', { valueAsNumber: true })}>
-                {[3, 5, 8, 12].map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-        ) : (
-          <WizardReview
-            entries={[
-              [copy('strategy_goal'), values.goal],
-              [
-                copy('strategy_choose_report'),
-                values.audit_task_id || copy('strategy_auto_report'),
-              ],
-              [copy('strategy_audience'), values.audience],
-              [copy('strategy_days'), values.timeframe_days],
-              [copy('strategy_count'), values.item_count],
-            ]}
-          />
-        )
-      }
-    </Wizard>
+              <label className="strategy-audience-field">
+                {copy('strategy_audience')}
+                <input
+                  placeholder={copy('strategy_audience_placeholder')}
+                  dir="auto"
+                  maxLength={1000}
+                  {...form.register('audience')}
+                />
+              </label>
+            </div>
+          ) : index === 2 ? (
+            <div className="stack">
+              <label>
+                {copy('strategy_days')}
+                <select {...form.register('timeframe_days', { valueAsNumber: true })}>
+                  {[7, 30, 60, 90, 180].map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                {copy('strategy_count')}
+                <select {...form.register('item_count', { valueAsNumber: true })}>
+                  {[3, 5, 8, 12].map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          ) : (
+            <WizardReview
+              entries={[
+                [copy('strategy_goal'), values.goal],
+                [
+                  copy('strategy_choose_report'),
+                  values.audit_task_id || copy('strategy_auto_report'),
+                ],
+                [copy('strategy_audience'), values.audience],
+                [copy('strategy_days'), values.timeframe_days],
+                [copy('strategy_count'), values.item_count],
+              ]}
+            />
+          )
+        }
+      </Wizard>
+    </div>
   )
 }
 

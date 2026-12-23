@@ -752,6 +752,17 @@
     "strategy_status_not_applicable": "Not applicable",
     "strategy_revision": "Revise existing content",
     "strategy_article": "New article",
-    "strategy_page": "New page"
+    "strategy_page": "New page",
+    "strategy_step_goal": "Goal",
+    "strategy_step_source": "Sources",
+    "strategy_step_scope": "Planning scope",
+    "strategy_step_review": "Review",
+    "strategy_goal_help": "Choose a goal or describe it in your own words.",
+    "strategy_goal_examples": "Suggested goals",
+    "strategy_goal_launch": "Launch and complete the website",
+    "strategy_goal_leads": "Attract customers and introduce services",
+    "strategy_goal_authority": "Build authority and grow content",
+    "strategy_goal_placeholder": "For example, complete our company website, explain our services, and attract new customers…",
+    "strategy_audience_placeholder": "For example, small business owners"
   }
 }
