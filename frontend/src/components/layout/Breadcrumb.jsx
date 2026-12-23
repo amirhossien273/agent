@@ -27,6 +27,7 @@ const pages = {
   [routes.brands]: { label: 'product.brands', parent: routes.settings },
   [routes.media]: { label: 'product.media', parent: routes.settings },
   [routes.seo]: { label: 'product.seoAgent' },
+  [routes.growth]: { label: 'product.growthAgent' },
   [routes.strategy]: { label: 'product.strategyAgent' },
   [routes.workflows]: { label: 'product.workflowAgent' },
   [routes.templates]: { label: 'product.templates', parent: routes.settings },

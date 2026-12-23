@@ -43,7 +43,7 @@ def workflow_view(row):
 async def run_view(db, row):
     ids = [
         identifier
-        for identifier in (row.audit_task_id, row.strategy_task_id)
+        for identifier in (row.audit_task_id, row.growth_task_id, row.strategy_task_id)
         if identifier
     ]
     ids += [UUID(value) for value in row.content_task_ids]
@@ -57,6 +57,7 @@ async def run_view(db, row):
                 "scheduled_for",
                 "state",
                 "audit_task_id",
+                "growth_task_id",
                 "strategy_task_id",
                 "strategy_id",
                 "content_task_ids",
@@ -102,6 +103,7 @@ async def start_strategy(db, workflow, run, scope):
     config = workflow.configuration
     args = StrategyInput(
         audit_task_id=run.audit_task_id,
+        growth_task_id=run.growth_task_id,
         goal=config["goal"],
         audience=config.get("audience", ""),
         timeframe_days=max(7, workflow.interval_days or 30),
@@ -119,6 +121,30 @@ async def start_strategy(db, workflow, run, scope):
     )
     run.strategy_task_id = task.id
     run.state = "strategy"
+
+
+async def start_growth_or_strategy(db, workflow, run, scope):
+    if workflow.configuration.get("run_growth"):
+        parameters = {"days": workflow.configuration.get("growth_days", 28)}
+        if workflow.configuration.get("growth_source", "csv") == "csv":
+            from app.services.growth_service import require_import
+
+            imported = await require_import(db, scope.workspace_id, workflow.website_id)
+            parameters["import_id"] = str(imported.id)
+        task = await create_task(
+            db,
+            scope,
+            TaskInput(
+                website_id=workflow.website_id,
+                action="growth_report",
+                parameters=parameters,
+            ),
+            f"workflow-growth-{run.id}",
+        )
+        run.growth_task_id = task.id
+        run.state = "growth"
+    else:
+        await start_strategy(db, workflow, run, scope)
 
 
 async def start_run(db, workflow, current):
@@ -154,7 +180,7 @@ async def start_run(db, workflow, current):
         )
         run.audit_task_id = task.id
     else:
-        await start_strategy(db, workflow, run, scope)
+        await start_growth_or_strategy(db, workflow, run, scope)
     audit(
         db, scope, "workflow.started", workflow_id=str(workflow.id), run_id=str(run.id)
     )
@@ -168,13 +194,21 @@ def fail_run(run, message):
 async def advance(db, workflow, run, current):
     scope = await run_scope(db, workflow)
     run.next_check_at = current + CHECK_INTERVAL
-    if run.state in {"audit", "strategy"}:
-        task_id = run.audit_task_id if run.state == "audit" else run.strategy_task_id
+    if run.state in {"audit", "growth", "strategy"}:
+        task_id = (
+            run.audit_task_id
+            if run.state == "audit"
+            else run.growth_task_id
+            if run.state == "growth"
+            else run.strategy_task_id
+        )
         task = await scoped(db, Task, workflow.workspace_id, task_id)
         if task.state in {"failed", "cancelled"}:
             fail_run(run, task.error or f"{run.state} task {task.state}.")
         elif task.state == "completed":
             if run.state == "audit":
+                await start_growth_or_strategy(db, workflow, run, scope)
+            elif run.state == "growth":
                 await start_strategy(db, workflow, run, scope)
             else:
                 strategy_id = task.result.get("strategy_id")
@@ -258,6 +292,13 @@ class WorkflowService:
         site = await scoped(self.db, Website, scope.workspace_id, website_id)
         if not site.active:
             raise AppError(409, "website_inactive", "The website is inactive.")
+        if body.run_growth:
+            from app.services.growth_service import require_connection, require_import
+
+            if body.growth_source == "csv":
+                await require_import(self.db, scope.workspace_id, website_id)
+            else:
+                await require_connection(self.db, scope.workspace_id, website_id)
         agent = await manager_agent(self.db, scope)
         config = body.model_dump(mode="json", exclude={"name", "interval_days"})
         if key:

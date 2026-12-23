@@ -49,6 +49,7 @@ function TasksForSite({ site }) {
             <option value="">{copy('all_agents')}</option>
             <option value="content">{t('assistant')}</option>
             <option value="seo">{copy('seo_agent')}</option>
+            <option value="growth">{copy('growth_agent')}</option>
             <option value="strategy">{copy('strategy_agent')}</option>
             <option value="unassigned">{copy('task_no_agent')}</option>
           </select>

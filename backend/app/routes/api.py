@@ -7,6 +7,7 @@ from app.routes.v1 import (
     configuration,
     contents,
     conversations,
+    growth,
     media,
     reports,
     strategies,
@@ -33,6 +34,7 @@ for module in (
     strategies,
     tasks,
     contents,
+    growth,
     media,
 ):
     router.include_router(module.router)

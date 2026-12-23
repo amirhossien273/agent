@@ -204,6 +204,14 @@ function StrategyDetail({ id, site }) {
     <section className="card stack">
       <h2>{data.goal}</h2>
       <p dir="auto">{data.summary}</p>
+      {data.growth_report_id && (
+        <p className="muted">
+          <Link className="text-link" href={routes.growth}>
+            {copy('growth_agent')}
+          </Link>{' '}
+          · {copy('growth_basis')} #{data.growth_report_id.slice(0, 8)}
+        </p>
+      )}
       <p className="muted">
         {copy('strategy_evidence')} · {data.source_report_ids.length} ·{' '}
         {data.audit_task_id && <TaskLink id={data.audit_task_id} />}

@@ -1762,3 +1762,9 @@ body {
   }
   .webo-auth-character { inline-size: 5rem; margin-inline: 0; }
 }
+
+.module-art[data-module='growthAgent'] {
+  background-image: url('/illustrations/growth-analyst.svg');
+  background-size: contain;
+  background-position: center;
+}

@@ -74,9 +74,19 @@ def agent_view(row: Agent, *fields: str) -> dict:
 
 
 def validate_tools(kind: str, names: list[str]) -> list[str]:
+    if kind == "growth":
+        if names and names != ["collect_growth_report"]:
+            raise AppError(
+                422, "growth_tools", "Growth agents can only collect analytics."
+            )
+        return ["collect_growth_report"]
     if kind == "workflow":
         if names:
-            raise AppError(422, "workflow_tools", "Workflow agents coordinate persisted tasks only.")
+            raise AppError(
+                422,
+                "workflow_tools",
+                "Workflow agents coordinate persisted tasks only.",
+            )
         return []
     if kind == "strategy":
         if names and names != ["generate_content_strategy"]:
@@ -140,4 +150,23 @@ async def default_strategy_agent(db, scope: Scope) -> Agent:
         audit(db, scope, "agent.strategy_provisioned", agent_id=str(agent.id))
     if not agent.enabled:
         raise AppError(409, "agent_disabled", "The content strategist is disabled.")
+    return agent
+
+
+async def default_growth_agent(db, scope: Scope) -> Agent:
+    await WorkspaceRepository(db).lock_workspace(scope.workspace_id)
+    repository = AgentRepository(db)
+    agent = await repository.default_agent(scope.workspace_id, "growth")
+    if agent is None:
+        agent = await repository.create(
+            workspace_id=scope.workspace_id,
+            name="Growth Analyst",
+            kind="growth",
+            enabled=True,
+            instructions="Measure actual performance without modifying the website.",
+            allowed_tools=["collect_growth_report"],
+        )
+        audit(db, scope, "agent.growth_provisioned", agent_id=str(agent.id))
+    if not agent.enabled:
+        raise AppError(409, "agent_disabled", "The growth analyst is disabled.")
     return agent

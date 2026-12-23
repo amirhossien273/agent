@@ -12,6 +12,7 @@ export const routes = {
   tasks: '/tasks',
   media: '/media',
   seo: '/seo',
+  growth: '/growth',
   strategy: '/strategy',
   workflows: '/workflows',
   brands: '/brands',

@@ -21,6 +21,9 @@ class WorkflowInput(BaseModel):
     start_at: AwareDatetime | None = None
     item_count: int = Field(5, ge=1, le=12)
     run_audit: bool = True
+    run_growth: bool = False
+    growth_days: int = Field(28, ge=7, le=90)
+    growth_source: Literal["csv", "google"] = "csv"
 
 
 class WorkflowPatch(BaseModel):
@@ -51,6 +54,7 @@ class WorkflowRunResponse(ResponseSchema):
     scheduled_for: ResponseTimestamp
     state: str
     audit_task_id: UUID | None
+    growth_task_id: UUID | None = None
     strategy_task_id: UUID | None
     strategy_id: UUID | None
     content_task_ids: list[UUID]

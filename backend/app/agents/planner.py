@@ -54,8 +54,20 @@ class ExecutionPolicy:
 
     def authorize(self, tool: BaseTool) -> None:
         self.scope.require(tool.permission)
+        if bool(self.agent and self.agent.kind == "growth") != (
+            tool.name == "collect_growth_report"
+        ):
+            raise AppError(
+                403,
+                "growth_tool_blocked",
+                "Growth analysts can only collect performance data.",
+            )
         if self.agent and self.agent.kind == "workflow":
-            raise AppError(403, "workflow_tool_blocked", "The process manager coordinates workflow tasks only.")
+            raise AppError(
+                403,
+                "workflow_tool_blocked",
+                "The process manager coordinates workflow tasks only.",
+            )
         if bool(self.agent and self.agent.kind == "strategy") != (
             tool.name == "generate_content_strategy"
         ):
@@ -105,6 +117,8 @@ def step(tool: str, **arguments) -> StepInput:
 
 def structured_plan(body: TaskInput, default_status: str = "draft") -> list[StepInput]:
     params = body.parameters
+    if body.action == "growth_report":
+        return [step("collect_growth_report", **params)]
     if body.action == "content_strategy":
         return [step("generate_content_strategy", **params)]
     if body.action == "seo_audit":

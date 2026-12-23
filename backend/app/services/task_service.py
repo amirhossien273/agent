@@ -27,7 +27,11 @@ from app.repositories.user_repository import UserRepository
 from app.schemas.seo_schema import SEOHandoffInput
 from app.schemas.task_schema import TaskInput
 from app.services.access import Scope, audit, membership, require_scoped, scoped
-from app.services.agent_service import default_seo_agent, default_strategy_agent
+from app.services.agent_service import (
+    default_growth_agent,
+    default_seo_agent,
+    default_strategy_agent,
+)
 from app.services.ai_model_service import AIModelService
 from app.services.user_service import UserService
 from app.tools.registry import registry
@@ -328,6 +332,22 @@ async def create_task(
     site = await scoped(db, Website, scope.workspace_id, body.website_id)
     if not site.active:
         raise AppError(409, "website_inactive", "The website connection is inactive.")
+    if body.action == "growth_report":
+        from pydantic import ValidationError
+
+        from app.schemas.growth_schema import GrowthInput
+        from app.services.growth_service import require_connection, require_import
+
+        try:
+            growth = GrowthInput.model_validate(body.parameters)
+        except ValidationError as error:
+            raise AppError(422, "invalid_growth", "Check report parameters.") from error
+        if growth.import_id:
+            await require_import(db, scope.workspace_id, site.id, growth.import_id)
+        else:
+            await require_connection(db, scope.workspace_id, site.id)
+        if body.agent_id is None:
+            body.agent_id = (await default_growth_agent(db, scope)).id
     if body.action == "content_strategy":
         from pydantic import ValidationError
 
@@ -342,6 +362,12 @@ async def create_task(
             ) from error
         if args.audit_task_id is not None:
             await validate_audit(db, scope.workspace_id, site.id, args.audit_task_id)
+        if args.growth_task_id:
+            from app.services.growth_service import validate_growth_task
+
+            await validate_growth_task(
+                db, scope.workspace_id, site.id, args.growth_task_id
+            )
         if body.agent_id is None:
             body.agent_id = (await default_strategy_agent(db, scope)).id
     if body.action == "seo_audit":
@@ -395,6 +421,12 @@ async def create_task(
                 403,
                 "workflow_agent_required",
                 "Use the process manager workflow interface.",
+            )
+        if (body.action == "growth_report") != (agent.kind == "growth"):
+            raise AppError(
+                403,
+                "growth_agent_required",
+                "Use the dedicated growth analyst for performance reports.",
             )
         if (body.action == "content_strategy") != (agent.kind == "strategy"):
             raise AppError(

@@ -13,6 +13,7 @@ class ContentStrategy(WorkspaceRecord, Base):
     website_id: Mapped[UUID] = mapped_column(ForeignKey("websites.id"), index=True)
     task_id: Mapped[UUID] = mapped_column(ForeignKey("tasks.id"), unique=True)
     audit_task_id: Mapped[UUID | None] = mapped_column(ForeignKey("tasks.id"))
+    growth_report_id: Mapped[UUID | None] = mapped_column(ForeignKey("growth_reports.id"))
     goal: Mapped[str]
     audience: Mapped[str]
     timeframe_days: Mapped[int]

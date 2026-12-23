@@ -8,6 +8,9 @@ from app.entities.content_strategy import ContentStrategy
 from app.entities.content_strategy_item import ContentStrategyItem
 from app.entities.content_version import ContentVersion
 from app.entities.conversation import Conversation
+from app.entities.growth_connection import GrowthConnection
+from app.entities.growth_import import GrowthImport
+from app.entities.growth_report import GrowthReport
 from app.entities.media_asset import MediaAsset
 from app.entities.message import Message
 from app.entities.prompt_template import PromptTemplate
@@ -40,6 +43,9 @@ __all__ = [
     "ContentStrategyItem",
     "ContentVersion",
     "Conversation",
+    "GrowthConnection",
+    "GrowthImport",
+    "GrowthReport",
     "MediaAsset",
     "Message",
     "PromptTemplate",

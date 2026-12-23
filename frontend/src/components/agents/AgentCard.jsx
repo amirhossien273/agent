@@ -37,7 +37,9 @@ export function AgentCard({ agent }) {
                   ? routes.strategy
                   : agent.kind === 'workflow'
                     ? routes.workflows
-                    : routes.chat
+                    : agent.kind === 'growth'
+                      ? routes.growth
+                      : routes.chat
             }
             onClick={() => agent.kind === 'content' && dispatch(agentSelected(agent.id))}
           >
@@ -48,7 +50,9 @@ export function AgentCard({ agent }) {
                   ? 'strategy_agent'
                   : agent.kind === 'workflow'
                     ? 'workflow_agent'
-                    : 'start_conversation',
+                    : agent.kind === 'growth'
+                      ? 'growth_agent'
+                      : 'start_conversation',
             )}
           </Link>
         </div>

@@ -125,6 +125,7 @@ async def finish_failure(task_id: UUID, lease: UUID, error: Exception) -> None:
                 and error.code
                 in {
                     "wordpress_connection",
+                    "google_connection",
                     "wordpress_dns",
                     "ai_request_failed",
                     "ai_timeout",
@@ -286,6 +287,7 @@ class AgentEngine:
                         "analysis",
                         "seo_audit",
                         "strategy_id",
+                        "growth_report_id",
                         "strategy_items",
                         "reports_used",
                         "report_count",

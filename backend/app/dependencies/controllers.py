@@ -8,6 +8,7 @@ from app.controllers.auth_controller import AuthController
 from app.controllers.configuration_controller import ConfigurationController
 from app.controllers.content_controller import ContentController
 from app.controllers.conversation_controller import ConversationController
+from app.controllers.growth_controller import GrowthController
 from app.controllers.media_controller import MediaController
 from app.controllers.report_controller import ReportController
 from app.controllers.strategy_controller import StrategyController
@@ -21,6 +22,7 @@ from app.repositories.agent_repository import AgentRepository
 from app.repositories.ai_model_repository import AIModelRepository
 from app.repositories.content_repository import ContentRepository
 from app.repositories.conversation_repository import ConversationRepository
+from app.repositories.growth_repository import GrowthReportRepository
 from app.repositories.media_repository import MediaRepository
 from app.repositories.report_repository import ReportRepository
 from app.repositories.strategy_repository import StrategyRepository
@@ -36,6 +38,7 @@ from app.services.configuration_service import ConfigurationService
 from app.services.content_service import ContentService
 from app.services.content_strategy_service import ContentStrategyService
 from app.services.conversation_service import ConversationService
+from app.services.growth_service import GrowthService
 from app.services.media_service import MediaService
 from app.services.report_service import ReportService
 from app.services.task_service import TaskService
@@ -146,3 +149,10 @@ def provide_workflow_controller(db: DB) -> WorkflowController:
     return WorkflowController(WorkflowService(WorkflowRepository(db)))
 
 WorkflowControllerDep = Annotated[WorkflowController, Depends(provide_workflow_controller)]
+
+
+def provide_growth_controller(db: DB) -> GrowthController:
+    return GrowthController(GrowthService(GrowthReportRepository(db)))
+
+
+GrowthControllerDep = Annotated[GrowthController, Depends(provide_growth_controller)]

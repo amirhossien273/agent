@@ -72,7 +72,7 @@ class WorkflowRunRepository(BaseRepository[WorkflowRun]):
         return await self.session.scalar(
             self.query()
             .where(
-                WorkflowRun.state.in_(["audit", "strategy", "content", "review"]),
+                WorkflowRun.state.in_(["audit", "growth", "strategy", "content", "review"]),
                 WorkflowRun.next_check_at <= current,
             )
             .order_by(WorkflowRun.next_check_at, WorkflowRun.id)

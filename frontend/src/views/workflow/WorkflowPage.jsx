@@ -88,6 +88,9 @@ function WorkflowWizard({ site, onCreated }) {
       interval_days: 0,
       start_at: '',
       run_audit: true,
+      run_growth: false,
+      growth_days: 28,
+      growth_source: 'csv',
       collection: 'pages',
       keyword: '',
       item_count: 5,
@@ -213,8 +216,25 @@ function WorkflowWizard({ site, onCreated }) {
                   </label>
                 </>
               )}
+              <label className="check">
+                <input type="checkbox" {...form.register('run_growth')} />
+                {copy('workflow_run_growth')}
+              </label>
+              {values.run_growth && (
+                <>
+                  <p className="muted">{copy('workflow_growth_help')}</p>
+                  <label>
+                    {copy('growth_csv_source')}
+                    <select {...form.register('growth_source')}>
+                      <option value="csv">{copy('growth_csv_latest')}</option>
+                      <option value="google">{copy('growth_optional_google')}</option>
+                    </select>
+                  </label>
+                </>
+              )}
               <ol className="stack">
                 {values.run_audit && <li>{copy('seo_agent')}</li>}
+                {values.run_growth && <li>{copy('growth_agent')}</li>}
                 <li>{copy('strategy_agent')}</li>
                 <li>{copy('workflow_review_proposals')}</li>
                 <li>{copy('content_agent')}</li>
@@ -243,6 +263,7 @@ function WorkflowWizard({ site, onCreated }) {
                   values.run_audit ? copy('workflow_all_agents') : copy('workflow_strategy_only'),
                 ],
                 [copy('strategy_count'), values.item_count],
+                [copy('growth_agent'), values.run_growth ? copy('workflow_growth_enabled') : '—'],
                 [copy('workflow_review_proposals'), copy('workflow_review_help')],
               ]}
             />
@@ -342,6 +363,12 @@ function WorkflowRuns({ id, site, canReview }) {
             <p>
               {copy('seo_agent')} · <TaskLink id={run.audit_task_id} /> ·{' '}
               {run.task_states[run.audit_task_id]}
+            </p>
+          )}
+          {run.growth_task_id && (
+            <p>
+              {copy('growth_agent')} · <TaskLink id={run.growth_task_id} /> ·{' '}
+              {run.task_states[run.growth_task_id]}
             </p>
           )}
           {run.strategy_task_id && (

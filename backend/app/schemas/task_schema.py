@@ -17,6 +17,7 @@ class TaskInput(BaseModel):
         "agent",
         "seo_audit",
         "content_strategy",
+        "growth_report",
         "seo_remediation",
         "strategy_revision",
         "generate_content",

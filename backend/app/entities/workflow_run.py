@@ -17,6 +17,9 @@ class WorkflowRun(WorkspaceRecord, Base):
     state: Mapped[str] = mapped_column(index=True)
     next_check_at: Mapped[datetime] = mapped_column(index=True)
     audit_task_id: Mapped[UUID | None] = mapped_column(ForeignKey("tasks.id"))
+    growth_task_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("tasks.id", name="fk_workflow_runs_growth_task_id_tasks")
+    )
     strategy_task_id: Mapped[UUID | None] = mapped_column(ForeignKey("tasks.id"))
     strategy_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("content_strategies.id")

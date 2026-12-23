@@ -10,6 +10,7 @@ from app.schemas.responses import ResponseSchema, ResponseTimestamp
 class StrategyInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     audit_task_id: UUID | None = None
+    growth_task_id: UUID | None = None
     goal: Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)] = ""
     audience: str = Field("", max_length=1000)
     timeframe_days: int = Field(30, ge=7, le=180)
@@ -61,6 +62,7 @@ class StrategySummaryResponse(ResponseSchema):
     website_id: UUID
     task_id: UUID
     audit_task_id: UUID | None
+    growth_report_id: UUID | None = None
     goal: str
     audience: str
     timeframe_days: int

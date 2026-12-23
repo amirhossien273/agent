@@ -16,6 +16,7 @@ test('selected website first, then process manager, dedicated agents, and tasks'
     '/workflows',
     '/agents/chat',
     '/seo',
+    '/growth',
     '/strategy',
     '/tasks',
   ])
