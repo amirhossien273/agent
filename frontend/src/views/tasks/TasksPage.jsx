@@ -1,11 +1,13 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { useCopy } from '@/i18n/useCopy'
 import { useGetTasksQuery } from '@/api/taskApi'
-import { useGetWebsitesQuery } from '@/api/websiteApi'
-import { Header, Pager, State, SitePicker } from '@/components/common'
+import { useWebsiteContext } from '@/hooks/useWebsiteContext'
+import { routes } from '@/constants/routes'
+import { Header, Pager, State } from '@/components/common'
 import { TasksTable } from '@/components/tasks/TasksTable'
 import { taskStatuses } from '@/constants/statuses'
 import { usePagination } from '@/hooks/usePagination'
@@ -13,23 +15,20 @@ import { useAppDispatch, useAppSelector } from '@/redux/hooks'
 import { selectTaskStatusFilter } from '@/redux/selectors/taskSelectors'
 import { statusFiltered } from '@/redux/slices/taskSlice'
 
-export default function TasksPage() {
+function TasksForSite({ site }) {
   const copy = useCopy()
   const t = useTranslations('product')
   const status = useTranslations('status')
   const state = useAppSelector(selectTaskStatusFilter)
   const dispatch = useAppDispatch()
   const [sort, setSort] = useState('newest')
-  const [websiteId, setWebsiteId] = useState('')
   const { page, setPage, resetPage } = usePagination()
-  const sites = useGetWebsitesQuery({ limit: 100 })
   const query = useGetTasksQuery(
-    { page, sort, website_id: websiteId || undefined, state: state || undefined },
+    { page, sort, website_id: site.id, state: state || undefined },
     { pollingInterval: 5000 },
   )
   return (
     <>
-      <Header title={t('tasks')} description={t('tasksDescription')} />
       <div className="filters">
         <label>
           {copy('status')}
@@ -49,18 +48,6 @@ export default function TasksPage() {
           </select>
         </label>
         <label>
-          {copy('website')}
-          <SitePicker
-            required={false}
-            items={sites.data?.items || []}
-            value={websiteId}
-            onChange={(event) => {
-              setWebsiteId(event.target.value)
-              resetPage()
-            }}
-          />
-        </label>
-        <label>
           {copy('sort')}
           <select
             value={sort}
@@ -75,9 +62,28 @@ export default function TasksPage() {
         </label>
       </div>
       <State query={query} empty={t('emptyTasks')}>
-        {(data) => <TasksTable rows={data.items} sites={sites.data?.items || []} />}
+        {(data) => <TasksTable rows={data.items} sites={[site]} />}
       </State>
       <Pager data={query.currentData} onPage={setPage} />
+    </>
+  )
+}
+
+export default function TasksPage() {
+  const copy = useCopy()
+  const t = useTranslations('product')
+  const { activeSite } = useWebsiteContext()
+  return (
+    <>
+      <Header title={t('tasks')} description={t('tasksDescription')} />
+      {activeSite ? (
+        <TasksForSite key={activeSite.id} site={activeSite} />
+      ) : (
+        <div className="card stack">
+          <p>{copy('seo_wizard_connect_site')}</p>
+          <Link href={routes.websites}>{copy('websites')}</Link>
+        </div>
+      )}
     </>
   )
 }
