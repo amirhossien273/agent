@@ -80,8 +80,8 @@ From `frontend` run `npm run lint`, `npm run test`, and `npm run build`.
 
 ## SEO audit agent
 
-Open **SEO** for the selected website and create a read-only SEO agent (workspace manager),
-or create an agent with `kind: "seo"` and the `audit_website_seo` tool. Run the existing
+Open **SEO Agent** for the selected website. The backend automatically uses the workspace’s
+enabled read-only SEO agent or provisions a default one on first audit; no selection is needed. A manager can disable or configure it in Agents. Run the existing
 Alembic upgrade before using the feature. Existing agents remain content agents.
 
 Choose a published WordPress page or post, or audit all published items of the chosen type

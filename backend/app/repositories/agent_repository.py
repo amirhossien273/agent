@@ -17,3 +17,11 @@ class AgentRepository(BaseRepository[Agent]):
             .order_by(Agent.created_at.desc(), Agent.id)
         )
         return await self.get_all(query.offset((page - 1) * 50).limit(50))
+
+    async def default_seo_agent(self, workspace_id: UUID) -> Agent | None:
+        return await self.session.scalar(
+            self.query()
+            .where(Agent.workspace_id == workspace_id, Agent.kind == "seo")
+            .order_by(Agent.enabled.desc(), Agent.created_at, Agent.id)
+            .limit(1)
+        )

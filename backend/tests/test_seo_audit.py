@@ -125,7 +125,7 @@ async def test_audit_and_approved_handoff(api, monkeypatch):
     )
     assert content.status_code == 201, content.text
     content_id = content.json()["id"]
-    for wrong_agent in (None, content_id):
+    for wrong_agent in (content_id,):
         rejected = await api.post(
             "/api/v1/tasks",
             headers=headers,
@@ -151,7 +151,6 @@ async def test_audit_and_approved_handoff(api, monkeypatch):
         headers=headers,
         json={
             "website_id": site,
-            "agent_id": seo_id,
             "action": "seo_audit",
             "parameters": {
                 "collection": "pages",
@@ -162,6 +161,7 @@ async def test_audit_and_approved_handoff(api, monkeypatch):
     )
     assert response.status_code == 202, response.text
     task_id = response.json()["id"]
+    assert response.json()["agent_id"] == seo_id
     lease = await claim("seo-audit-test")
     assert lease[0] == UUID(task_id)
     await AgentEngine().run(*lease)
@@ -251,3 +251,26 @@ async def test_direct_remediation_rejected(api):
         json={"website_id": site, "action": "seo_remediation", "parameters": {}},
     )
     assert response.status_code == 403
+
+
+async def test_default_seo_agent_is_provisioned_once_and_respects_disable(api):
+    _, _, headers = await signup(api)
+    site = await website(api, headers)
+    body = {"website_id": site, "action": "seo_audit"}
+    first = await api.post("/api/v1/tasks", headers=headers, json=body)
+    assert first.status_code == 202, first.text
+    agent_id = first.json()["agent_id"]
+    second = await api.post("/api/v1/tasks", headers=headers, json=body)
+    assert second.status_code == 202, second.text
+    assert second.json()["agent_id"] == agent_id
+    agents = (await api.get("/api/v1/agents", headers=headers)).json()["items"]
+    assert len(agents) == 1
+    assert agents[0]["kind"] == "seo"
+    assert agents[0]["allowed_tools"] == ["audit_website_seo"]
+    disabled = await api.patch(
+        f"/api/v1/agents/{agent_id}", headers=headers, json={"enabled": False}
+    )
+    assert disabled.status_code == 200
+    invalid = await api.post("/api/v1/tasks", headers=headers, json=body)
+    assert invalid.status_code == 409, invalid.text
+    assert len((await api.get("/api/v1/agents", headers=headers)).json()["items"]) == 1

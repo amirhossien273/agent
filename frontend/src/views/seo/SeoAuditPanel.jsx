@@ -5,7 +5,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useCopy } from '@/i18n/useCopy'
-import { agentApi, useGetAgentsQuery } from '@/api/agentApi'
+import { useGetAgentsQuery } from '@/api/agentApi'
 import { taskApi, useGetTaskQuery, useGetTasksQuery, useGetSeoReportsQuery } from '@/api/taskApi'
 import { useGetWebsiteCollectionQuery, websiteApi } from '@/api/websiteApi'
 import { Feedback, TaskLink } from '@/components/common'
@@ -15,7 +15,6 @@ import { useMutationDispatcher } from '@/hooks/useMutationDispatcher'
 import { usePermissions } from '@/hooks/usePermissions'
 
 const schema = z.object({
-  agent_id: z.string().min(1),
   collection: z.enum(['pages', 'posts']),
   remote_id: z.string().optional(),
   keyword: z.string().max(180),
@@ -52,7 +51,6 @@ export function SeoAuditPanel({ site }) {
   const copy = useCopy()
   const { can } = usePermissions()
   const { currentData: agents } = useGetAgentsQuery()
-  const seoAgents = (agents?.items || []).filter((agent) => agent.enabled && agent.kind === 'seo')
   const contentAgents = (agents?.items || []).filter(
     (agent) => agent.enabled && agent.kind !== 'seo',
   )
@@ -72,7 +70,6 @@ export function SeoAuditPanel({ site }) {
   } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
-      agent_id: '',
       collection: 'pages',
       remote_id: '',
       keyword: '',
@@ -105,33 +102,10 @@ export function SeoAuditPanel({ site }) {
     { skip: !comparison || !visibleIds },
   )
 
-  async function createAgent() {
-    const agent = await action.run(
-      () =>
-        mutate(agentApi.endpoints.createAgent, {
-          name: copy('seo_agent'),
-          kind: 'seo',
-          enabled: true,
-          instructions:
-            'Analyze SEO only; report evidence and actionable suggestions. Never modify website content.',
-          allowed_tools: ['audit_website_seo'],
-        }),
-      copy('agent_saved'),
-    )
-    if (agent?.id) setValue('agent_id', agent.id)
-  }
-
   return (
     <section className="card stack">
       <h2>{copy('seo_audit')}</h2>
       <p>{copy('seo_audit_description')}</p>
-      {can('manager') && !seoAgents.length && (
-        <div>
-          <Button type="button" disabled={action.busy} onClick={createAgent}>
-            {copy('create_seo_agent')}
-          </Button>
-        </div>
-      )}
       {can('editor') && (
         <form
           className="stack"
@@ -152,7 +126,6 @@ export function SeoAuditPanel({ site }) {
                 body: {
                   action: 'seo_audit',
                   website_id: site.id,
-                  agent_id: values.agent_id,
                   parameters: {
                     collection: values.collection,
                     remote_id: values.remote_id ? Number(values.remote_id) : null,
@@ -169,17 +142,6 @@ export function SeoAuditPanel({ site }) {
             }
           })}
         >
-          <label>
-            {copy('seo_agent')}
-            <select required {...register('agent_id')}>
-              <option value="">{copy('select_agent')}</option>
-              {seoAgents.map((agent) => (
-                <option key={agent.id} value={agent.id}>
-                  {agent.name}
-                </option>
-              ))}
-            </select>
-          </label>
           <label>
             {copy('seo_audit_collection')}
             <select
@@ -260,7 +222,7 @@ export function SeoAuditPanel({ site }) {
             </ul>
           </details>
           <div>
-            <Button disabled={action.busy || !seoAgents.length}>{copy('seo_audit_run')}</Button>
+            <Button disabled={action.busy}>{copy('seo_audit_run')}</Button>
           </div>
         </form>
       )}

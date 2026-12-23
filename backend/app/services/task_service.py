@@ -27,6 +27,7 @@ from app.repositories.user_repository import UserRepository
 from app.schemas.seo_schema import SEOHandoffInput
 from app.schemas.task_schema import TaskInput
 from app.services.access import Scope, audit, membership, require_scoped, scoped
+from app.services.agent_service import default_seo_agent
 from app.services.ai_model_service import AIModelService
 from app.services.user_service import UserService
 from app.tools.registry import registry
@@ -320,8 +321,6 @@ async def create_task(
             "seo_handoff_required",
             "Create remediation from approved audit findings.",
         )
-    if body.action == "seo_audit" and not body.agent_id:
-        raise AppError(422, "seo_agent_required", "Select an SEO agent.")
     site = await scoped(db, Website, scope.workspace_id, body.website_id)
     if not site.active:
         raise AppError(409, "website_inactive", "The website connection is inactive.")
@@ -336,6 +335,8 @@ async def create_task(
                 "Save custom criteria for this website before auditing.",
             )
         body.parameters = {**body.parameters, "custom_criteria": site.seo_criteria}
+        if body.agent_id is None:
+            body.agent_id = (await default_seo_agent(db, scope)).id
     if body.action == "agent" and not body.instruction.strip():
         raise AppError(
             422, "instruction_required", "Enter an instruction for the agent."

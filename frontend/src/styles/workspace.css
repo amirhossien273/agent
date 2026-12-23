@@ -324,7 +324,7 @@ body {
   min-inline-size: 0;
 }
 .workspace-modules {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .workspace-module {
   display: grid;
@@ -1286,11 +1286,6 @@ body {
     z-index: 3;
     background: var(--surface);
     padding-block: 0.66rem;
-  }
-}
-@media (min-width: 601px) and (max-width: 900px) {
-  .workspace-modules {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (max-width: 600px) {

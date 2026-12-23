@@ -5,6 +5,7 @@ from app.entities import (
 )
 from app.exceptions.domain import AppError
 from app.repositories.agent_repository import AgentRepository
+from app.repositories.workspace_repository import WorkspaceRepository
 from app.schemas.agent_schema import AgentInput, AgentPatch
 from app.services.access import Scope, audit, require_scoped
 from app.tools.registry import registry
@@ -87,3 +88,27 @@ def validate_tools(kind: str, names: list[str]) -> list[str]:
         for name in names:
             registry.get(name)
     return names
+
+
+async def default_seo_agent(db, scope: Scope) -> Agent:
+    """Resolve the dedicated workspace agent without requiring a UI selection."""
+    await WorkspaceRepository(db).lock_workspace(scope.workspace_id)
+    repository = AgentRepository(db)
+    agent = await repository.default_seo_agent(scope.workspace_id)
+    if agent is None:
+        agent = await repository.create(
+            workspace_id=scope.workspace_id,
+            name="SEO Agent",
+            kind="seo",
+            enabled=True,
+            instructions="Analyze SEO only; report evidence and actionable suggestions. Never modify website content.",
+            allowed_tools=["audit_website_seo"],
+        )
+        audit(db, scope, "agent.seo_provisioned", agent_id=str(agent.id))
+    if not agent.enabled:
+        raise AppError(
+            409,
+            "agent_disabled",
+            "The SEO agent is disabled. A workspace manager must enable it.",
+        )
+    return agent
