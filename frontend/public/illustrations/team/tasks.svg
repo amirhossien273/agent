@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+<title>Webo's shared task board</title>
+<defs>
+ <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#DCD9F9"/></linearGradient>
+ <linearGradient id="board" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7868F5"/><stop offset="1" stop-color="#5144B8"/></linearGradient>
+ <radialGradient id="shadow"><stop stop-color="#403480" stop-opacity=".24"/><stop offset="1" stop-color="#403480" stop-opacity="0"/></radialGradient>
+ <g id="face">
+  <rect x="4" y="12" width="72" height="59" rx="22" fill="url(#frame)" stroke="currentColor" stroke-width="2"/>
+  <rect x="0" y="32" width="11" height="22" rx="5" fill="currentColor"/>
+  <rect x="69" y="32" width="11" height="22" rx="5" fill="currentColor"/>
+  <rect x="13" y="22" width="54" height="41" rx="17" fill="currentColor"/>
+  <rect x="16" y="25" width="48" height="35" rx="14" fill="#303049"/>
+  <path d="M32 49q8 8 16 0" fill="none" stroke="#E4FFF5" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M40 11V5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="40" cy="4" r="4" fill="currentColor" stroke="#fff" stroke-width="1"/>
+  <path d="M24 70h32q7 0 7 8v9q0 12-12 12H29Q17 99 17 87v-9q0-8 7-8Z" fill="url(#frame)" stroke="currentColor" stroke-width="1.5"/>
+  <rect x="33" y="77" width="14" height="12" rx="4" fill="currentColor"/>
+ </g>
+</defs>
+<ellipse cx="160" cy="281" rx="131" ry="19" fill="url(#shadow)"/>
+<!-- Shared board, not a sixth robot -->
+<rect x="77" y="39" width="166" height="188" rx="23" fill="url(#board)"/>
+<rect x="85" y="47" width="150" height="172" rx="16" fill="#F9F8FF"/>
+<rect x="127" y="27" width="66" height="25" rx="9" fill="#C5B8FF" stroke="#fff" stroke-width="2"/>
+<path d="M145 39h30" stroke="#6651C7" stroke-width="4" stroke-linecap="round"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <rect x="100" y="68" width="24" height="24" rx="7" stroke="#42B98A" stroke-width="3"/>
+ <path d="m105 80 5 5 10-12" stroke="#42B98A" stroke-width="3.5"/>
+ <path d="M137 76h80M137 86h50" stroke="#AAA5D0" stroke-width="5"/>
+ <rect x="100" y="107" width="24" height="24" rx="7" stroke="#42B98A" stroke-width="3"/>
+ <path d="m105 119 5 5 10-12" stroke="#42B98A" stroke-width="3.5"/>
+ <path d="M137 115h80M137 125h60" stroke="#AAA5D0" stroke-width="5"/>
+ <rect x="100" y="146" width="24" height="24" rx="7" stroke="#8371EF" stroke-width="3"/>
+ <path d="M137 154h70M137 164h48" stroke="#AAA5D0" stroke-width="5"/>
+</g>
+<rect x="102" y="187" width="115" height="9" rx="4.5" fill="#E0D9FF"/>
+<rect x="102" y="187" width="77" height="9" rx="4.5" fill="#48BC93"/>
+<!-- A small representative team working on the board -->
+<g transform="translate(9 131) rotate(-8 40 49)" color="#468BE7">
+ <use href="#face"/><g fill="#C9F5FF"><rect x="24" y="36" width="11" height="10" rx="3"/><rect x="45" y="36" width="11" height="10" rx="3"/></g>
+ <path d="M60 83q18 5 27-9" stroke="#468BE7" stroke-width="8" fill="none" stroke-linecap="round"/>
+ <circle cx="91" cy="72" r="7" fill="#B2DAFF" stroke="#fff" stroke-width="1"/>
+</g>
+<g transform="translate(230 132) rotate(8 40 49)" color="#F59A48">
+ <use href="#face"/><path d="M24 44q6-13 12 0m8 0q6-13 12 0" stroke="#FFF1CA" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+ <path d="M19 82q-16 5-23-8" stroke="#B84C36" stroke-width="8" fill="none" stroke-linecap="round"/>
+ <circle cx="-7" cy="71" r="7" fill="#FFD3AA" stroke="#fff" stroke-width="1"/>
+</g>
+<g transform="translate(79 188) scale(.8)" color="#29B2BB">
+ <use href="#face"/><g fill="#B8FFF3"><rect x="25" y="35" width="9" height="13" rx="4.5"/><rect x="46" y="34" width="9" height="14" rx="4.5"/></g>
+</g>
+<g transform="translate(118 183) scale(1.05)" color="#7358E9">
+ <use href="#face"/><g fill="#E0D9FF"><rect x="24" y="35" width="10" height="13" rx="4.5"/><rect x="46" y="35" width="10" height="13" rx="4.5"/></g>
+</g>
+<g transform="translate(184 189) scale(.8)" color="#46BA86">
+ <use href="#face"/><g fill="#CFFFE0"><ellipse cx="29" cy="41" rx="5.5" ry="7"/><ellipse cx="51" cy="41" rx="5.5" ry="7"/></g>
+</g>
+<path d="M47 64l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z" fill="#B2DAFF"/>
+<path d="M275 88l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z" fill="#ABF0CB"/>
+</svg>

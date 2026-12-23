@@ -19,6 +19,7 @@ from app.entities import (
 )
 from app.enums.task import ACTIVE, TERMINAL
 from app.exceptions.domain import AppError
+from app.repositories.agent_repository import AgentRepository
 from app.repositories.ai_model_repository import AIModelRepository
 from app.repositories.content_repository import ContentRepository
 from app.repositories.seo_audit_repository import SEOAuditRepository
@@ -55,8 +56,14 @@ class TaskService:
         rows, total = await self.repository.list_tasks(
             scope.workspace_id, state, website_id, page, limit, sort, action, agent_kind
         )
+        kinds = await AgentRepository(self.repository.session).kinds_for_ids(
+            scope.workspace_id, {item.agent_id for item in rows if item.agent_id}
+        )
         return {
-            "items": [task_view(item, full=False) for item in rows],
+            "items": [
+                {**task_view(item, full=False), "agent_kind": kinds.get(item.agent_id)}
+                for item in rows
+            ],
             "total": total,
             "page": page,
             "limit": limit,

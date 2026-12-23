@@ -137,6 +137,7 @@ async def test_workflow_progression_review_and_no_overlap(api):
         assert filtered.status_code == 200, filtered.text
         assert filtered.json()["total"] == 1
         assert filtered.json()["items"][0]["action"] == expected_action
+        assert filtered.json()["items"][0]["agent_kind"] == kind
     updated = response.json()
     assert updated["state"] == "content" and len(updated["content_task_ids"]) == 1
     task_id = updated["content_task_ids"][0]

@@ -55,3 +55,10 @@ test('five named robots keep their distinct roles and route-specific artwork', (
     'پِلو',
   ])
 })
+
+test('tasks use the shared team board, not a sixth agent identity', () => {
+  render(<WorkspaceCards />)
+  const taskLink = screen.getAllByRole('link').at(-1)
+  expect(taskLink.querySelector('img')).toHaveAttribute('src', '/illustrations/team/tasks.svg')
+  expect(taskLink.querySelector('[data-character]')).not.toBeInTheDocument()
+})

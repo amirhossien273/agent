@@ -2,13 +2,14 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { characterName } from '@/config/agentCharacters'
 import { useCopy } from '@/i18n/useCopy'
 import { useGetTasksQuery } from '@/api/taskApi'
 import { useWebsiteContext } from '@/hooks/useWebsiteContext'
 import { routes } from '@/constants/routes'
-import { Header, Pager, State } from '@/components/common'
+import { Pager, State } from '@/components/common'
 import { TasksTable } from '@/components/tasks/TasksTable'
 import { taskStatuses } from '@/constants/statuses'
 import { usePagination } from '@/hooks/usePagination'
@@ -60,6 +61,9 @@ function TasksForSite({ site }) {
             <option value="strategy">
               {characterName(t, 'strategyAgent')} · {copy('strategy_agent')}
             </option>
+            <option value="workflow">
+              {characterName(t, 'workflowAgent')} · {copy('workflow_agent')}
+            </option>
             <option value="unassigned">{copy('task_no_agent')}</option>
           </select>
         </label>
@@ -108,14 +112,26 @@ export default function TasksPage() {
   const { activeSite } = useWebsiteContext()
   return (
     <>
-      <Header
-        title={
-          activeSite
-            ? t('tasksForSite', { site: activeSite.name || activeSite.url || '' })
-            : t('tasks')
-        }
-        description={t('tasksDescription')}
-      />
+      <div className="page-heading">
+        <div className="agent-heading">
+          <Image
+            src="/illustrations/team/tasks.svg"
+            alt=""
+            width={84}
+            height={84}
+            unoptimized
+            className="agent-avatar"
+          />
+          <div>
+            <h1>
+              {activeSite
+                ? t('tasksForSite', { site: activeSite.name || activeSite.url || '' })
+                : t('tasks')}
+            </h1>
+            <p className="muted">{t('tasksDescription')}</p>
+          </div>
+        </div>
+      </div>
       {activeSite ? (
         <TasksForSite key={activeSite.id} site={activeSite} />
       ) : (

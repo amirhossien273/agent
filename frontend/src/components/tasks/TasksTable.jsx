@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl'
 import { useGetTaskQuery } from '@/api/taskApi'
 import { Badge, DateLabel, Table } from '@/components/common'
 import { tasksLink } from '@/constants/routes'
+import { AgentAvatar } from '@/components/agents/AgentCharacter'
+import { agentCharacters, characterName } from '@/config/agentCharacters'
 import { TaskProgress } from './TaskProgress'
 import { useCopy } from '@/i18n/useCopy'
 
@@ -37,6 +39,27 @@ function Result({ row }) {
   )
 }
 
+export function TaskAssignee({ row }) {
+  const t = useTranslations('product')
+  const copy = useCopy()
+  const key = Object.keys(agentCharacters).find(
+    (key) => agentCharacters[key].kind === row.agent_kind,
+  )
+  if (!key)
+    return (
+      <span className="muted">{copy(row.agent_id ? 'task_agent_unknown' : 'task_no_agent')}</span>
+    )
+  return (
+    <div className="task-assignee">
+      <AgentAvatar agent={key} size={44} />
+      <div>
+        <strong>{characterName(t, key)}</strong>
+        <span className="muted small">{t(key)}</span>
+      </div>
+    </div>
+  )
+}
+
 export function TasksTable({ rows, sites }) {
   const copy = useCopy()
   const t = useTranslations('product')
@@ -44,6 +67,7 @@ export function TasksTable({ rows, sites }) {
     <Table
       columns={[
         copy('task'),
+        copy('task_assignee'),
         copy('website'),
         copy('status'),
         t('progress'),
@@ -53,6 +77,7 @@ export function TasksTable({ rows, sites }) {
       rows={rows}
       render={(item) => [
         <TaskName key="title" row={item} />,
+        <TaskAssignee key="assignee" row={item} />,
         sites.find((site) => site.id === item.website_id)?.name || '—',
         <Badge key="state">{item.state}</Badge>,
         <Progress key="progress" row={item} />,

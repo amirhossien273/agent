@@ -1803,3 +1803,7 @@ body {
   .agent-heading .agent-avatar { inline-size: 3.75rem; block-size: 3.75rem; }
   .assistant-heading-title .agent-avatar { inline-size: 2.8rem; block-size: 2.8rem; }
 }
+
+.task-assignee { display: flex; align-items: center; gap: .45rem; }
+.task-assignee > div { display: grid; gap: .12rem; }
+.task-assignee .agent-avatar { inline-size: 2.75rem; block-size: 2.75rem; }

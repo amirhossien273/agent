@@ -54,6 +54,7 @@ class TaskSummaryResponse(ResponseSchema):
     available_at: ResponseTimestamp
     approved_by: UUID | None
     action: str | None = None
+    agent_kind: str | None = None
 
 
 class TaskResponse(TaskSummaryResponse):

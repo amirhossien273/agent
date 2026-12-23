@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { AgentAvatar } from '@/components/agents/AgentCharacter'
 import { agentCharacters, characterName } from '@/config/agentCharacters'
@@ -27,6 +28,16 @@ export function WorkspaceCards() {
           >
             {character ? (
               <AgentAvatar agent={key} className="module-art" size={176} />
+            ) : key === 'tasks' ? (
+              <Image
+                src="/illustrations/team/tasks.svg"
+                alt=""
+                width={176}
+                height={176}
+                unoptimized
+                className="module-art agent-avatar"
+                data-module="tasks"
+              />
             ) : (
               <span className="module-art" data-module={key} aria-hidden="true" />
             )}
