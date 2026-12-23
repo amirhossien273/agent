@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
+import { characterName } from '@/config/agentCharacters'
 import { useCopy } from '@/i18n/useCopy'
 import { useGetTasksQuery } from '@/api/taskApi'
 import { useWebsiteContext } from '@/hooks/useWebsiteContext'
@@ -47,10 +48,18 @@ function TasksForSite({ site }) {
             }}
           >
             <option value="">{copy('all_agents')}</option>
-            <option value="content">{t('assistant')}</option>
-            <option value="seo">{copy('seo_agent')}</option>
-            <option value="growth">{copy('growth_agent')}</option>
-            <option value="strategy">{copy('strategy_agent')}</option>
+            <option value="content">
+              {characterName(t, 'assistant')} · {t('assistant')}
+            </option>
+            <option value="seo">
+              {characterName(t, 'seoAgent')} · {copy('seo_agent')}
+            </option>
+            <option value="growth">
+              {characterName(t, 'growthAgent')} · {copy('growth_agent')}
+            </option>
+            <option value="strategy">
+              {characterName(t, 'strategyAgent')} · {copy('strategy_agent')}
+            </option>
             <option value="unassigned">{copy('task_no_agent')}</option>
           </select>
         </label>

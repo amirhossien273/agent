@@ -1768,3 +1768,38 @@ body {
   background-size: contain;
   background-position: center;
 }
+
+/* Webo's five character identities share the dashboard's original grid. */
+.workspace-module[data-tone='orange'] { --tone-light: #ffd3aa; }
+.workspace-module[data-tone='teal'] { --tone-light: #a6e5ea; }
+.workspace-module .agent-avatar.module-art {
+  background: none;
+  object-fit: contain;
+  block-size: auto;
+}
+.module-role {
+  font-size: clamp(.78rem, 1.35vw, .98rem);
+  font-weight: 650;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.agent-heading {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+.agent-avatar {
+  display: block;
+  flex: none;
+  object-fit: contain;
+}
+.agent-heading .agent-avatar { inline-size: 5.25rem; block-size: 5.25rem; }
+.agent-heading h1, .agent-heading p { margin: 0; }
+.agent-heading p { margin-block-start: .2rem; }
+.assistant-heading-title .agent-avatar { inline-size: 3.75rem; block-size: 3.75rem; }
+.assistant-character-title { min-inline-size: 0; }
+.assistant-character-title p { margin: 0; font-size: .79rem; }
+@media (max-width: 700px) {
+  .agent-heading .agent-avatar { inline-size: 3.75rem; block-size: 3.75rem; }
+  .assistant-heading-title .agent-avatar { inline-size: 2.8rem; block-size: 2.8rem; }
+}

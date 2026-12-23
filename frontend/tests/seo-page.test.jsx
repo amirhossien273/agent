@@ -16,3 +16,13 @@ test('SEO agent page shows the current site audit but no legacy generated-conten
   expect(screen.queryByText('seo_wizard_legacy_reports')).not.toBeInTheDocument()
   expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
 })
+
+test('Zumo is presented as a character without losing the SEO role', () => {
+  render(<SeoPage />)
+  expect(screen.getByRole('heading', { name: 'characterNames.zumo' })).toBeVisible()
+  expect(screen.getByText('seo_agent')).toBeVisible()
+  expect(document.querySelector('[data-character="zumo"]')).toHaveAttribute(
+    'src',
+    '/illustrations/team/zumo.svg',
+  )
+})

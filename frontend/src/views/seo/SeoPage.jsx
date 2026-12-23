@@ -1,8 +1,8 @@
 'use client'
 
 import Link from 'next/link'
+import { AgentHeading } from '@/components/agents/AgentCharacter'
 import { useCopy } from '@/i18n/useCopy'
-import { Header } from '@/components/common'
 import { useWebsiteContext } from '@/hooks/useWebsiteContext'
 import { routes } from '@/constants/routes'
 import { SeoAuditPanel } from './SeoAuditPanel'
@@ -13,7 +13,7 @@ export default function SeoPage() {
 
   return (
     <>
-      <Header title={copy('seo_agent')} />
+      <AgentHeading agent="seoAgent" title={copy('seo_agent')} />
       {activeSite ? (
         <SeoAuditPanel key={activeSite.id} site={activeSite} />
       ) : (

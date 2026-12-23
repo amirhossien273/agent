@@ -9,6 +9,7 @@ import { contentApi } from '@/api/contentApi'
 import { conversationApi } from '@/api/conversationApi'
 import { websiteApi } from '@/api/websiteApi'
 import { MaterialSymbol } from '@/components/ui/MaterialSymbol'
+import { characterName, agentCharacters } from '@/config/agentCharacters'
 import { routes } from '@/constants/routes'
 import { useAppSelector } from '@/redux/hooks'
 
@@ -58,6 +59,7 @@ function ancestors(href) {
 export function Breadcrumb() {
   const pathname = usePathname()
   const t = useTranslations()
+  const product = useTranslations('product')
   const { id } = useParams()
   const section = '/' + pathname.split('/')[1]
   const detailHref = typeof id === 'string' ? section + '/' + encodeURIComponent(id) : undefined
@@ -83,7 +85,10 @@ export function Breadcrumb() {
     <nav className="page-trail" aria-label={t('product.pageTrail')}>
       <ol>
         {trail.map(({ href, label, title }, index) => {
-          const text = title || t(label)
+          const key = label.startsWith('product.') ? label.slice(8) : ''
+          const text =
+            title ||
+            (agentCharacters[key] ? characterName(product, key) + ' · ' + t(label) : t(label))
           const current = index === trail.length - 1
           return (
             <li key={href}>

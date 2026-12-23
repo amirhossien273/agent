@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
+import { AgentAvatar } from '@/components/agents/AgentCharacter'
+import { agentCharacters, characterName } from '@/config/agentCharacters'
 import { LayeredIcon } from '@/components/ui/LayeredIcon'
 import { MaterialSymbol } from '@/components/ui/MaterialSymbol'
 import { primaryNavigation, secondaryNavigation } from '@/config/navigationConfig'
@@ -15,12 +17,23 @@ export function WorkspaceCards() {
       {primaryNavigation.map(({ key, href, tone }) => {
         const site = key === 'websites' ? activeSite : undefined
         const destination = site ? websiteLink(site.id) : href
+        const character = agentCharacters[key]
         return (
-          <Link key={key} href={destination} className="workspace-module" data-tone={tone}>
-            <span className="module-art" data-module={key} aria-hidden="true" />
+          <Link
+            key={key}
+            href={destination}
+            className="workspace-module"
+            data-tone={character?.tone || tone}
+          >
+            {character ? (
+              <AgentAvatar agent={key} className="module-art" size={176} />
+            ) : (
+              <span className="module-art" data-module={key} aria-hidden="true" />
+            )}
             <bdi className="module-name" title={site?.name}>
-              {site?.name || t(key)}
+              {character ? characterName(t, key) : site?.name || t(key)}
             </bdi>
+            {character && <span className="module-role">{t(key)}</span>}
             <span className="module-description">
               {t(site ? 'websiteOverview' : `moduleDescriptions.${key}`)}
             </span>

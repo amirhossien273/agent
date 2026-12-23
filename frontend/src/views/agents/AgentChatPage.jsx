@@ -13,6 +13,8 @@ import { useGetAiModelsQuery } from '@/api/aiModelApi'
 import { useGetWebsitesQuery } from '@/api/websiteApi'
 import { useGetTemplatesQuery } from '@/api/workspaceApi'
 import { State } from '@/components/common'
+import { AgentAvatar } from '@/components/agents/AgentCharacter'
+import { characterName } from '@/config/agentCharacters'
 import { ChatWindow } from '@/components/agents/ChatWindow'
 import { MessageInput } from '@/components/agents/MessageInput'
 import { TaskPanel } from '@/components/tasks/TaskPanel'
@@ -193,10 +195,13 @@ function Chat({ id, detail }) {
     <section className="assistant-page app-assistant" ref={page}>
       <div className="assistant-heading">
         <div className="assistant-heading-title">
-          <span className="workspace-icon">
-            <MaterialSymbol name="auto_awesome" size={21} />
-          </span>
-          <h1 dir="auto">{detail?.title || t('assistant')}</h1>
+          <AgentAvatar agent="assistant" size={64} />
+          <div className="assistant-character-title">
+            <h1 dir="auto">{detail?.title || characterName(t, 'assistant')}</h1>
+            <p className="muted">
+              {detail ? characterName(t, 'assistant') + ' · ' + t('assistant') : t('assistant')}
+            </p>
+          </div>
         </div>
         {id && (
           <Link

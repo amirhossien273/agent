@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+<title>Pelo — Webo team</title>
+<defs>
+<linearGradient id="shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#D0F4F2"/></linearGradient>
+<linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#29B2BB"/><stop offset="1" stop-color="#147280"/></linearGradient>
+<linearGradient id="visor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#34344E"/><stop offset="1" stop-color="#202638"/></linearGradient>
+<radialGradient id="shadow"><stop stop-color="#147280" stop-opacity=".24"/><stop offset="1" stop-color="#147280" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="155" cy="292" rx="106" ry="17" fill="url(#shadow)"/>
+<path d="M47 85l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z" fill="#A6E5EA"/>
+<path d="M274 69l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#29B2BB" opacity=".72"/>
+<path d="M154 65V44" stroke="#29B2BB" stroke-width="7" stroke-linecap="round"/><path d="m154 25 6 12 13 6-13 6-6 12-6-12-13-6 13-6Z" fill="#A6E5EA" stroke="#fff" stroke-width="2"/>
+<!-- Rounded chassis and hovering foot -->
+<rect x="125" y="185" width="58" height="28" rx="13" fill="url(#accent)"/>
+<path d="M116 202h75a24 24 0 0 1 24 24v20a37 37 0 0 1-37 37h-49a37 37 0 0 1-37-37v-20a24 24 0 0 1 24-24Z" fill="url(#shell)" stroke="#A3DAD9" stroke-width="2.5"/>
+<path d="M105 266q48 10 97 0-9 17-25 17h-48q-15 0-24-17" fill="url(#accent)"/>
+<rect x="128" y="221" width="49" height="38" rx="12" fill="url(#accent)"/><path d="M143 234h18v16h-18zm9 0v-7m0 23v6" fill="none" stroke="#B8FFF3" stroke-width="3" stroke-linejoin="round"/><circle cx="152" cy="226" r="3" fill="#B8FFF3"/>
+<path d="M138 289h30" stroke="#A6E5EA" stroke-width="5" stroke-linecap="round"/>
+<!-- Two expressive rubber-jointed arms, and a distinct work accessory -->
+<path d="M95 223q-28 15-46 6t-13-19" stroke="#147280" stroke-width="14" stroke-linecap="round" fill="none"/>
+<circle cx="36" cy="210" r="13" fill="#A6E5EA" stroke="#fff" stroke-width="2"/>
+<path d="m29 204-9-5m18 3 2-10" stroke="#29B2BB" stroke-width="5" stroke-linecap="round"/>
+<path d="M212 224q29 8 40-17" stroke="#147280" stroke-width="14" stroke-linecap="round" fill="none"/>
+<g transform="translate(222 121) rotate(7)"><rect width="69" height="94" rx="11" fill="url(#accent)"/><rect x="5" y="6" width="59" height="82" rx="7" fill="#E8FFFE"/><g fill="none" stroke="#29B2BB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M35 28v12M16 53V40h38v13M35 40v13"/><rect x="23" y="13" width="24" height="15" rx="4" fill="#A6E5EA"/><rect x="8" y="53" width="16" height="18" rx="4" fill="#A6E5EA"/><rect x="27" y="53" width="16" height="18" rx="4" fill="#A6E5EA"/><rect x="46" y="53" width="16" height="18" rx="4" fill="#A6E5EA"/></g></g>
+<circle cx="237" cy="219" r="13" fill="#A6E5EA" stroke="#fff" stroke-width="2"/>
+<!-- Personality-specific head shell and screen -->
+<rect x="60" y="64" width="184" height="139" rx="47" fill="url(#shell)" stroke="#A3DAD9" stroke-width="2.5"/>
+<rect x="54" y="111" width="19" height="41" rx="8" fill="url(#accent)"/>
+<rect x="231" y="111" width="19" height="41" rx="8" fill="url(#accent)"/>
+<rect x="83" y="88" width="143" height="91" rx="33" fill="url(#accent)"/>
+<rect x="90" y="95" width="129" height="77" rx="27" fill="url(#visor)"/>
+<path d="M103 106q11-7 29-8" stroke="#fff" opacity=".22" stroke-width="3" fill="none" stroke-linecap="round"/>
+<g fill="#B8FFF3"><rect x="109" y="120" width="23" height="27" rx="11"/><rect x="176" y="117" width="23" height="30" rx="11"/><path d="M175 110q12-8 24-1" stroke="#B8FFF3" stroke-width="3" stroke-linecap="round" fill="none"/></g><path d="M139 160q15 11 30 0" stroke="#B8FFF3" stroke-width="6" stroke-linecap="round" fill="none"/>
+<ellipse cx="102" cy="153" rx="5" ry="2.8" fill="#29B2BB" opacity=".85"/><ellipse cx="207" cy="153" rx="5" ry="2.8" fill="#29B2BB" opacity=".85"/>
+</svg>

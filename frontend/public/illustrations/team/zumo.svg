@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+<title>Zumo — Webo team</title>
+<defs>
+<linearGradient id="shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#D5E9FF"/></linearGradient>
+<linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#468BE7"/><stop offset="1" stop-color="#2459AB"/></linearGradient>
+<linearGradient id="visor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#34344E"/><stop offset="1" stop-color="#202638"/></linearGradient>
+<radialGradient id="shadow"><stop stop-color="#2459AB" stop-opacity=".24"/><stop offset="1" stop-color="#2459AB" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="155" cy="292" rx="106" ry="17" fill="url(#shadow)"/>
+<path d="M47 85l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z" fill="#B2DAFF"/>
+<path d="M274 69l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#468BE7" opacity=".72"/>
+<path d="M154 70V45" stroke="#468BE7" stroke-width="7" stroke-linecap="round"/><circle cx="154" cy="36" r="13" fill="#B2DAFF" stroke="#fff" stroke-width="3"/><circle cx="154" cy="36" r="5" fill="#468BE7"/>
+<!-- Rounded chassis and hovering foot -->
+<rect x="125" y="185" width="58" height="28" rx="13" fill="url(#accent)"/>
+<path d="M116 202h75a24 24 0 0 1 24 24v20a37 37 0 0 1-37 37h-49a37 37 0 0 1-37-37v-20a24 24 0 0 1 24-24Z" fill="url(#shell)" stroke="#9DC9F1" stroke-width="2.5"/>
+<path d="M105 266q48 10 97 0-9 17-25 17h-48q-15 0-24-17" fill="url(#accent)"/>
+<rect x="128" y="221" width="49" height="38" rx="12" fill="url(#accent)"/><circle cx="150" cy="239" r="8" stroke="#C9F5FF" stroke-width="3.5" fill="none"/><path d="m156 245 8 8" stroke="#C9F5FF" stroke-width="4" stroke-linecap="round"/>
+<path d="M138 289h30" stroke="#B2DAFF" stroke-width="5" stroke-linecap="round"/>
+<!-- Two expressive rubber-jointed arms, and a distinct work accessory -->
+<path d="M95 223q-40 5-33-19t23-15" stroke="#2459AB" stroke-width="14" stroke-linecap="round" fill="none"/>
+<circle cx="85" cy="189" r="13" fill="#B2DAFF" stroke="#fff" stroke-width="2"/>
+<path d="m78 183 3-12m9 13 7-9" stroke="#468BE7" stroke-width="5" stroke-linecap="round"/>
+<path d="M212 224q29 8 40-17" stroke="#2459AB" stroke-width="14" stroke-linecap="round" fill="none"/>
+<path d="m227 221 37-54" stroke="#2459AB" stroke-width="12" stroke-linecap="round"/><circle cx="266" cy="143" r="35" fill="#D9F3FF" stroke="#468BE7" stroke-width="9"/><g fill="none" stroke="#3B88C4" stroke-width="2.6"><ellipse cx="266" cy="143" rx="13" ry="27"/><path d="M240 143h52M245 129q21 10 42 0M245 157q21-10 42 0"/></g><path d="M243 127q7-11 18-13" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+<circle cx="237" cy="219" r="13" fill="#B2DAFF" stroke="#fff" stroke-width="2"/>
+<!-- Personality-specific head shell and screen -->
+<rect x="57" y="68" width="190" height="126" rx="49" fill="url(#shell)" stroke="#9DC9F1" stroke-width="2.5"/>
+<rect x="51" y="115" width="19" height="41" rx="8" fill="url(#accent)"/>
+<rect x="234" y="115" width="19" height="41" rx="8" fill="url(#accent)"/>
+<rect x="83" y="88" width="143" height="91" rx="33" fill="url(#accent)"/>
+<rect x="90" y="95" width="129" height="77" rx="27" fill="url(#visor)"/>
+<path d="M103 106q11-7 29-8" stroke="#fff" opacity=".22" stroke-width="3" fill="none" stroke-linecap="round"/>
+<g fill="#C9F5FF"><rect x="105" y="119" width="29" height="26" rx="7"/><rect x="175" y="119" width="29" height="26" rx="7"/><path d="M102 112h33m39 0h33" stroke="#C9F5FF" stroke-width="4" stroke-linecap="round"/></g><path d="M142 161q11 6 22 0" stroke="#C9F5FF" stroke-width="6" stroke-linecap="round" fill="none"/>
+<ellipse cx="102" cy="153" rx="5" ry="2.8" fill="#468BE7" opacity=".85"/><ellipse cx="207" cy="153" rx="5" ry="2.8" fill="#468BE7" opacity=".85"/>
+</svg>

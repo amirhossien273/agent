@@ -2,10 +2,11 @@
 
 import Link from 'next/link'
 import { useState, useRef, useEffect } from 'react'
+import { AgentHeading } from '@/components/agents/AgentCharacter'
 import { useCopy } from '@/i18n/useCopy'
 import { useWebsiteContext } from '@/hooks/useWebsiteContext'
 import { usePermissions } from '@/hooks/usePermissions'
-import { Header, TaskLink, State } from '@/components/common'
+import { TaskLink, State } from '@/components/common'
 import { Button } from '@/components/ui/Button'
 import { useGetTaskQuery } from '@/api/taskApi'
 import {
@@ -434,7 +435,7 @@ export default function GrowthPage() {
   const { activeSite } = useWebsiteContext()
   return (
     <>
-      <Header title={copy('growth_agent')} />
+      <AgentHeading agent="growthAgent" title={copy('growth_agent')} />
       {activeSite ? (
         <GrowthWorkspace key={activeSite.id} site={activeSite} />
       ) : (

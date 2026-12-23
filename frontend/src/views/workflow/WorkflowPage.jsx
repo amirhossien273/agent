@@ -3,10 +3,11 @@
 import Link from 'next/link'
 import { Component, useState, useRef } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
+import { AgentHeading } from '@/components/agents/AgentCharacter'
 import { useCopy } from '@/i18n/useCopy'
 import { useWebsiteContext } from '@/hooks/useWebsiteContext'
 import { usePermissions } from '@/hooks/usePermissions'
-import { Header, TaskLink } from '@/components/common'
+import { TaskLink } from '@/components/common'
 import { Button } from '@/components/ui/Button'
 import { Wizard, WizardReview } from '@/components/wizard/Wizard'
 import { MaterialSymbol } from '@/components/ui/MaterialSymbol'
@@ -490,7 +491,7 @@ export default function WorkflowPage() {
   const { activeSite } = useWebsiteContext()
   return (
     <>
-      <Header title={copy('workflow_agent')} />
+      <AgentHeading agent="workflowAgent" title={copy('workflow_agent')} />
       {activeSite ? (
         <WorkflowErrorBoundary
           key={activeSite.id}

@@ -3,10 +3,11 @@
 import Link from 'next/link'
 import { useState, useRef } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
+import { AgentHeading } from '@/components/agents/AgentCharacter'
 import { useCopy } from '@/i18n/useCopy'
 import { useWebsiteContext } from '@/hooks/useWebsiteContext'
 import { usePermissions } from '@/hooks/usePermissions'
-import { Header, TaskLink } from '@/components/common'
+import { TaskLink } from '@/components/common'
 import { Button } from '@/components/ui/Button'
 import { MaterialSymbol } from '@/components/ui/MaterialSymbol'
 import { Wizard, WizardReview } from '@/components/wizard/Wizard'
@@ -395,7 +396,7 @@ export default function StrategyPage() {
   const { activeSite } = useWebsiteContext()
   return (
     <>
-      <Header title={copy('strategy_agent')} />
+      <AgentHeading agent="strategyAgent" title={copy('strategy_agent')} />
       {activeSite ? (
         <StrategyWorkspace key={activeSite.id} site={activeSite} />
       ) : (
