@@ -34,9 +34,10 @@ test('strategy wizard queues only after review and sends selected audit', async 
   render(<StrategyPage />)
   const user = userEvent.setup()
   expect(screen.getByRole('button', { name: 'nextStep' })).toBeDisabled()
-  await user.selectOptions(screen.getByLabelText('strategy_choose_report'), 'audit-123')
-  await user.click(screen.getByRole('button', { name: 'nextStep' }))
   await user.type(screen.getByLabelText('strategy_goal'), 'Increase awareness')
+  await user.click(screen.getByRole('button', { name: 'nextStep' }))
+  expect(screen.getByRole('button', { name: 'nextStep' })).not.toBeDisabled()
+  await user.selectOptions(screen.getByLabelText('strategy_choose_report'), 'audit-123')
   await user.click(screen.getByRole('button', { name: 'nextStep' }))
   await user.selectOptions(screen.getByLabelText('strategy_count'), '8')
   await user.click(screen.getByRole('button', { name: 'nextStep' }))
@@ -89,4 +90,25 @@ test('prior strategy requires selecting proposals before approval', async () => 
   await user.click(screen.getByRole('checkbox', { name: 'strategy_select' }))
   await user.click(approve)
   expect(mockApprove).toHaveBeenCalledWith({ id: 'plan', itemIds: ['item-1'] })
+})
+
+test('goal comes first and strategy can start without manually selecting an audit', async () => {
+  mockStart.mockClear()
+  mockStart.mockReturnValue({ unwrap: async () => ({ id: 'new-task' }) })
+  render(<StrategyPage />)
+  const user = userEvent.setup()
+  expect(screen.queryByLabelText('strategy_choose_report')).not.toBeInTheDocument()
+  await user.type(screen.getByLabelText('strategy_goal'), 'Launch a new website')
+  await user.click(screen.getByRole('button', { name: 'nextStep' }))
+  expect(screen.getByLabelText('strategy_choose_report')).toHaveValue('')
+  await user.click(screen.getByRole('button', { name: 'nextStep' }))
+  await user.click(screen.getByRole('button', { name: 'nextStep' }))
+  await user.click(screen.getByRole('button', { name: 'strategy_create' }))
+  await waitFor(() =>
+    expect(mockStart).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({ audit_task_id: null, goal: 'Launch a new website' }),
+      }),
+    ),
+  )
 })

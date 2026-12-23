@@ -127,7 +127,10 @@ async def prepare_edit(ctx: ToolContext, args: PrepareEditInput) -> dict:
 
     language = ctx.site.language
     instructions = args.instructions
-    if ctx.task.payload["action"] == "seo_remediation" and ctx.task.agent_id:
+    if (
+        ctx.task.payload["action"] in {"seo_remediation", "strategy_revision"}
+        and ctx.task.agent_id
+    ):
         agent = await scoped(ctx.db, Agent, ctx.site.workspace_id, ctx.task.agent_id)
         instructions += (
             "\nContent agent preferences (only within the approved scope): "

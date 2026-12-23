@@ -315,7 +315,7 @@ async def create_task(
     allow_seo_remediation: bool = False,
 ) -> Task:
     scope.require("editor")
-    if body.action == "seo_remediation" and not allow_seo_remediation:
+    if body.action in {"seo_remediation", "strategy_revision"} and not allow_seo_remediation:
         raise AppError(
             403,
             "seo_handoff_required",
@@ -336,7 +336,8 @@ async def create_task(
             raise AppError(
                 422, "invalid_strategy", "Check the strategy input."
             ) from error
-        await validate_audit(db, scope.workspace_id, site.id, args.audit_task_id)
+        if args.audit_task_id is not None:
+            await validate_audit(db, scope.workspace_id, site.id, args.audit_task_id)
         if body.agent_id is None:
             body.agent_id = (await default_strategy_agent(db, scope)).id
     if body.action == "seo_audit":

@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.entities import ContentStrategy, ContentStrategyItem
+from app.entities import ContentStrategy, ContentStrategyItem, SiteReadinessReport
 from app.repositories.base_repository import BaseRepository
 
 
@@ -33,4 +33,17 @@ class StrategyItemRepository(BaseRepository[ContentStrategyItem]):
                 ContentStrategyItem.strategy_id == strategy_id,
             )
             .order_by(ContentStrategyItem.position)
+        )
+
+
+class ReadinessRepository(BaseRepository[SiteReadinessReport]):
+    def __init__(self, session):
+        super().__init__(session, SiteReadinessReport)
+
+    async def for_strategy(self, workspace_id, strategy_id):
+        return await self.session.scalar(
+            self.query().where(
+                SiteReadinessReport.workspace_id == workspace_id,
+                SiteReadinessReport.strategy_id == strategy_id,
+            )
         )

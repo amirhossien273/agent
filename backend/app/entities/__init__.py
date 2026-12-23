@@ -14,6 +14,7 @@ from app.entities.prompt_template import PromptTemplate
 from app.entities.refresh_token import RefreshToken
 from app.entities.scheduled_task import ScheduledTask
 from app.entities.seo_audit_report import SEOAuditReport
+from app.entities.site_readiness_report import SiteReadinessReport
 from app.entities.task import Task
 from app.entities.task_step import TaskStep
 from app.entities.tool_execution import ToolExecution
@@ -44,6 +45,7 @@ __all__ = [
     "RefreshToken",
     "SEOAuditReport",
     "ScheduledTask",
+    "SiteReadinessReport",
     "Task",
     "TaskStep",
     "ToolExecution",

@@ -57,6 +57,19 @@ class TaskRepository(BaseRepository[Task]):
         order = Task.created_at.desc() if sort == "newest" else Task.created_at
         return await self.paginate(query.order_by(order, Task.id), page, limit)
 
+    async def latest_seo_audit(self, workspace_id, website_id):
+        return await self.session.scalar(
+            self.query()
+            .where(
+                Task.workspace_id == workspace_id,
+                Task.website_id == website_id,
+                Task.state == "completed",
+                Task.payload["action"].as_string() == "seo_audit",
+            )
+            .order_by(Task.created_at.desc(), Task.id)
+            .limit(1)
+        )
+
     async def seo_remediations(self, workspace_id: UUID, report_ids: list[str]):
         if not report_ids:
             return []

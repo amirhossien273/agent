@@ -27,8 +27,8 @@ function StrategyWizard({ site, audits, onStarted }) {
   const [start, result] = useStartStrategyMutation()
   const key = useRef(null)
   const steps = [
-    { title: copy('strategy_source'), fields: ['audit_task_id'] },
     { title: copy('strategy_goal'), fields: ['goal', 'audience'] },
+    { title: copy('strategy_source'), fields: ['audit_task_id'] },
     { title: copy('strategy_scope'), fields: ['timeframe_days', 'item_count'] },
     { title: copy('strategy_review') },
   ]
@@ -40,6 +40,7 @@ function StrategyWizard({ site, audits, onStarted }) {
         body: {
           ...body,
           goal: body.goal.trim(),
+          audit_task_id: body.audit_task_id || null,
           timeframe_days: Number(body.timeframe_days),
           item_count: Number(body.item_count),
         },
@@ -57,13 +58,7 @@ function StrategyWizard({ site, audits, onStarted }) {
       onFinish={submit}
       busy={result.isLoading}
       finish={copy('strategy_create')}
-      ready={(index) =>
-        index === 0
-          ? Boolean(values.audit_task_id)
-          : index === 1
-            ? Boolean(values.goal.trim())
-            : true
-      }
+      ready={(index) => index !== 0 || Boolean(values.goal.trim())}
       footer={
         result.isError && (
           <p role="alert">{result.error?.data?.error?.message || copy('strategy_error')}</p>
@@ -71,14 +66,14 @@ function StrategyWizard({ site, audits, onStarted }) {
       }
     >
       {(index) =>
-        index === 0 ? (
+        index === 1 ? (
           <div className="stack">
             {audits.isLoading && <p>{copy('strategy_loading')}</p>}
             {audits.isError && <p role="alert">{copy('strategy_error')}</p>}
             <label>
               {copy('strategy_choose_report')}
-              <select {...form.register('audit_task_id', { required: true })}>
-                <option value="">{copy('strategy_choose_report')}</option>
+              <select {...form.register('audit_task_id')}>
+                <option value="">{copy('strategy_auto_report')}</option>
                 {(audits.currentData?.items || []).map((audit) => (
                   <option key={audit.id} value={audit.id}>
                     {new Date(audit.created_at).toLocaleString()} · {audit.id.slice(0, 8)}
@@ -87,11 +82,11 @@ function StrategyWizard({ site, audits, onStarted }) {
               </select>
             </label>
             {!audits.isLoading && !audits.isError && !audits.currentData?.items?.length && (
-              <Link href={routes.seo}>{copy('strategy_no_reports')}</Link>
+              <p>{copy('strategy_no_reports')}</p>
             )}
             <p className="muted">{copy('strategy_source_limit')}</p>
           </div>
-        ) : index === 1 ? (
+        ) : index === 0 ? (
           <div className="stack">
             <label>
               {copy('strategy_goal')}
@@ -131,8 +126,11 @@ function StrategyWizard({ site, audits, onStarted }) {
         ) : (
           <WizardReview
             entries={[
-              [copy('strategy_choose_report'), values.audit_task_id],
               [copy('strategy_goal'), values.goal],
+              [
+                copy('strategy_choose_report'),
+                values.audit_task_id || copy('strategy_auto_report'),
+              ],
               [copy('strategy_audience'), values.audience],
               [copy('strategy_days'), values.timeframe_days],
               [copy('strategy_count'), values.item_count],
@@ -162,8 +160,31 @@ function StrategyDetail({ id, site }) {
       <p dir="auto">{data.summary}</p>
       <p className="muted">
         {copy('strategy_evidence')} · {data.source_report_ids.length} ·{' '}
-        <TaskLink id={data.audit_task_id} />
+        {data.audit_task_id && <TaskLink id={data.audit_task_id} />}
       </p>
+      {data.readiness && (
+        <details open className="card stack">
+          <summary>
+            {copy('strategy_readiness')} · {copy('strategy_stage_' + data.readiness.stage)}
+          </summary>
+          <p>{data.readiness.summary}</p>
+          <p className="muted">
+            {copy('strategy_pages')} · {data.readiness.inventory.pages.total} /{' '}
+            {copy('strategy_posts')} · {data.readiness.inventory.posts.total}
+          </p>
+          {Object.values(data.readiness.inventory).some((entry) => !entry.complete) && (
+            <p className="muted">{copy('strategy_partial_inventory')}</p>
+          )}
+          {data.readiness.findings.map((item, index) => (
+            <div key={index} className="stack">
+              <strong>
+                {item.role} · {copy('strategy_status_' + item.status)}
+              </strong>
+              <p>{item.reason}</p>
+            </div>
+          ))}
+        </details>
+      )}
       {data.items.map((item) => (
         <article className="card stack" key={item.id}>
           <div className="split">
@@ -172,6 +193,13 @@ function StrategyDetail({ id, site }) {
           </div>
           <p>
             {copy('strategy_keyword')}: {item.keyword}
+          </p>
+          <p>
+            {item.target_remote_id
+              ? copy('strategy_revision')
+              : item.content_type === 'article'
+                ? copy('strategy_article')
+                : copy('strategy_page')}
           </p>
           <p>{item.objective}</p>
           <p>{item.rationale}</p>

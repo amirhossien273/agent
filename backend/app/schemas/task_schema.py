@@ -18,6 +18,7 @@ class TaskInput(BaseModel):
         "seo_audit",
         "content_strategy",
         "seo_remediation",
+        "strategy_revision",
         "generate_content",
         "create_post",
         "create_page",

@@ -8,7 +8,7 @@ from app.agents.engine import AgentEngine
 from app.core.database import session_factory
 from app.entities import Task
 from app.repositories.seo_audit_repository import SEOAuditRepository
-from app.schemas.strategy_schema import StrategyOutput
+from app.schemas.strategy_schema import ReadinessAssessment, StrategyOutput
 from app.tools import context as tool_context
 from app.workers.queue import claim
 
@@ -64,6 +64,20 @@ async def test_strategy_approval_and_scope(api, monkeypatch):
 
     class Model:
         async def generate_structured_output(self, _instructions, data, schema):
+            if schema is ReadinessAssessment:
+                return schema.model_validate(
+                    {
+                        "summary": "Existing website",
+                        "findings": [
+                            {
+                                "role": "Home",
+                                "status": "present",
+                                "reason": "Home exists",
+                                "page_ids": [29],
+                            }
+                        ],
+                    }
+                )
             assert schema is StrategyOutput
             assert data["reports"][0]["id"] == report_id
             return schema.model_validate(
@@ -86,6 +100,28 @@ async def test_strategy_approval_and_scope(api, monkeypatch):
     async def model(*_):
         return Model()
 
+    class WordPress:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_):
+            pass
+
+        async def list_items(self, collection, **kwargs):
+            items = (
+                [{"id": 29, "title": {"rendered": "Example page"}, "status": "publish"}]
+                if collection == "pages"
+                else []
+            )
+            return {"items": items, "total": len(items), "pages": 1}
+
+        async def get_one(self, collection, item_id, **kwargs):
+            return {"id": item_id, "content": {"rendered": "Example body"}}
+
+    async def wp(*_):
+        return WordPress()
+
+    monkeypatch.setattr(tool_context, "client_for", wp)
     monkeypatch.setattr(tool_context, "provider_for", model)
     body = {"audit_task_id": audit_id, "goal": "Improve educational content"}
     denied = await api.post(
@@ -96,7 +132,10 @@ async def test_strategy_approval_and_scope(api, monkeypatch):
     )
     assert denied.status_code == 404
     response = await api.post(
-        "/api/v1/strategies", params={"website_id": site}, headers=headers, json=body
+        "/api/v1/strategies",
+        params={"website_id": site},
+        headers=headers,
+        json={"goal": body["goal"]},
     )
     assert response.status_code == 201, response.text
     strategy_task = response.json()
@@ -120,6 +159,7 @@ async def test_strategy_approval_and_scope(api, monkeypatch):
     assert detail["state"] == "completed", detail
     plan_id = detail["result"]["strategy_id"]
     plan = (await api.get("/api/v1/strategies/" + plan_id, headers=headers)).json()
+    assert plan["audit_task_id"] == audit_id
     assert plan["source_report_ids"] == [report_id]
     assert plan["items"][0]["task_id"] is None
     item_id = plan["items"][0]["id"]
@@ -141,6 +181,100 @@ async def test_strategy_approval_and_scope(api, monkeypatch):
     draft = (await api.get("/api/v1/tasks/" + draft_id, headers=headers)).json()
     assert draft["action"] == "generate_content" and draft["mode"] == "review"
     assert draft["agent_id"] != strategy_task["agent_id"]
+    async with session_factory()() as db, db.begin():
+        task = await db.get(Task, UUID(draft_id))
+        assert task.payload["parameters"]["status"] == "draft"
+        task.state = "cancelled"
+
+
+async def test_new_site_without_audit_proposes_pages_and_review_tasks(api, monkeypatch):
+    _, _, headers = await signup(api)
+    site = await website(api, headers)
+
+    class WordPress:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_):
+            pass
+
+        async def list_items(self, collection, **kwargs):
+            assert collection in {"pages", "posts"}
+            return {"items": [], "total": 0, "pages": 0}
+
+    class Model:
+        async def generate_structured_output(self, _instructions, data, schema):
+            if schema is ReadinessAssessment:
+                assert data["inventory"]["pages"]["total"] == 0
+                return schema.model_validate(
+                    {
+                        "summary": "New site needs foundational pages",
+                        "findings": [
+                            {"role": "Home", "status": "missing", "reason": "No pages"},
+                            {
+                                "role": "Contact",
+                                "status": "missing",
+                                "reason": "No contact page",
+                            },
+                        ],
+                    }
+                )
+            assert schema is StrategyOutput and not data["reports"]
+            assert data["stage"] == "foundation"
+            return schema.model_validate(
+                {
+                    "summary": "Build the contact page",
+                    "items": [
+                        {
+                            "title": "Contact us",
+                            "keyword": "contact",
+                            "objective": "Get leads",
+                            "rationale": "Missing contact page",
+                            "brief": "Explain contact options without inventing details",
+                            "priority": "high",
+                            "content_type": "contact",
+                        },
+                    ],
+                }
+            )
+
+    async def wp(*_):
+        return WordPress()
+
+    async def model(*_):
+        return Model()
+
+    monkeypatch.setattr(tool_context, "client_for", wp)
+    monkeypatch.setattr(tool_context, "provider_for", model)
+    response = await api.post(
+        "/api/v1/strategies",
+        params={"website_id": site},
+        headers=headers,
+        json={"goal": "Launch website"},
+    )
+    assert response.status_code == 201, response.text
+    task_id = response.json()["id"]
+    lease = await claim("readiness-test")
+    assert lease[0] == UUID(task_id)
+    await AgentEngine().run(*lease)
+    detail = (await api.get("/api/v1/tasks/" + task_id, headers=headers)).json()
+    assert detail["state"] == "completed", detail
+    plan_id = detail["result"]["strategy_id"]
+    plan = (await api.get("/api/v1/strategies/" + plan_id, headers=headers)).json()
+    assert plan["audit_task_id"] is None
+    assert plan["readiness"]["stage"] == "foundation"
+    assert plan["readiness"]["findings"][0]["status"] == "missing"
+    item = plan["items"][0]
+    assert item["content_type"] == "contact" and item["task_id"] is None
+    response = await api.post(
+        "/api/v1/strategies/" + plan_id + "/approve",
+        headers=headers,
+        json={"item_ids": [item["id"]]},
+    )
+    assert response.status_code == 200, response.text
+    draft_id = response.json()["items"][0]["task_id"]
+    draft = (await api.get("/api/v1/tasks/" + draft_id, headers=headers)).json()
+    assert draft["action"] == "create_page" and draft["mode"] == "review"
     async with session_factory()() as db, db.begin():
         task = await db.get(Task, UUID(draft_id))
         assert task.payload["parameters"]["status"] == "draft"
