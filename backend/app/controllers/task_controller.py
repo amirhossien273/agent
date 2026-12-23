@@ -25,9 +25,10 @@ class TaskController:
         limit: int = 20,
         sort: Literal["newest", "oldest"] = "newest",
         action: str | None = None,
+        agent_kind: str | None = None,
     ) -> dict:
         return await self.service.tasks(
-            scope, state, website_id, page, limit, sort, action
+            scope, state, website_id, page, limit, sort, action, agent_kind
         )
 
     async def enqueue(

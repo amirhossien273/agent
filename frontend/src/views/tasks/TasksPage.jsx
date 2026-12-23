@@ -22,14 +22,37 @@ function TasksForSite({ site }) {
   const state = useAppSelector(selectTaskStatusFilter)
   const dispatch = useAppDispatch()
   const [sort, setSort] = useState('newest')
+  const [agentKind, setAgentKind] = useState('')
   const { page, setPage, resetPage } = usePagination()
   const query = useGetTasksQuery(
-    { page, sort, website_id: site.id, state: state || undefined },
+    {
+      page,
+      sort,
+      website_id: site.id,
+      state: state || undefined,
+      agent_kind: agentKind || undefined,
+    },
     { pollingInterval: 5000 },
   )
   return (
     <>
       <div className="filters">
+        <label>
+          {copy('task_agent_filter')}
+          <select
+            value={agentKind}
+            onChange={(event) => {
+              setAgentKind(event.target.value)
+              resetPage()
+            }}
+          >
+            <option value="">{copy('all_agents')}</option>
+            <option value="content">{t('assistant')}</option>
+            <option value="seo">{copy('seo_agent')}</option>
+            <option value="strategy">{copy('strategy_agent')}</option>
+            <option value="unassigned">{copy('task_no_agent')}</option>
+          </select>
+        </label>
         <label>
           {copy('status')}
           <select
@@ -75,7 +98,14 @@ export default function TasksPage() {
   const { activeSite } = useWebsiteContext()
   return (
     <>
-      <Header title={t('tasks')} description={t('tasksDescription')} />
+      <Header
+        title={
+          activeSite
+            ? t('tasksForSite', { site: activeSite.name || activeSite.url || '' })
+            : t('tasks')
+        }
+        description={t('tasksDescription')}
+      />
       {activeSite ? (
         <TasksForSite key={activeSite.id} site={activeSite} />
       ) : (

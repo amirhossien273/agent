@@ -231,7 +231,8 @@
     "brands": "Brand profiles",
     "connectionNeeded": "Test the WordPress connection before browsing content.",
     "strategyAgent": "Content Strategist",
-    "workflowAgent": "Process Manager"
+    "workflowAgent": "Process Manager",
+    "tasksForSite": "Tasks for “{site}”"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -814,6 +815,8 @@
     "workflow_retry": "Try again",
     "workflow_runtime_title": "Process Manager is temporarily unavailable",
     "workflow_runtime_message": "The page could not initialize. Reload it; your saved workflows remain intact.",
-    "workflow_reload": "Reload page"
+    "workflow_reload": "Reload page",
+    "task_agent_filter": "Agent",
+    "task_no_agent": "No assigned agent"
   }
 }

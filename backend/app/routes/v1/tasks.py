@@ -37,6 +37,7 @@ async def tasks(
         filters.limit,
         filters.sort,
         filters.action,
+        filters.agent_kind,
     )
 
 

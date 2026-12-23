@@ -16,6 +16,7 @@ class WebsiteFilter(PageFilter):
 
 class TaskFilter(PageFilter):
     action: str | None = None
+    agent_kind: Literal["content", "seo", "strategy", "workflow", "unassigned"] | None = None
     state: str | None = None
     website_id: UUID | None = None
     sort: Literal["newest", "oldest"] = "newest"

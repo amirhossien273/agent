@@ -46,9 +46,10 @@ class TaskService:
         limit: int = 20,
         sort: Literal["newest", "oldest"] = "newest",
         action: str | None = None,
+        agent_kind: str | None = None,
     ) -> dict:
         rows, total = await self.repository.list_tasks(
-            scope.workspace_id, state, website_id, page, limit, sort, action
+            scope.workspace_id, state, website_id, page, limit, sort, action, agent_kind
         )
         return {
             "items": [task_view(item, full=False) for item in rows],
@@ -315,7 +316,10 @@ async def create_task(
     allow_seo_remediation: bool = False,
 ) -> Task:
     scope.require("editor")
-    if body.action in {"seo_remediation", "strategy_revision"} and not allow_seo_remediation:
+    if (
+        body.action in {"seo_remediation", "strategy_revision"}
+        and not allow_seo_remediation
+    ):
         raise AppError(
             403,
             "seo_handoff_required",
@@ -387,7 +391,11 @@ async def create_task(
         if not agent.enabled:
             raise AppError(409, "agent_disabled", "Select an enabled agent.")
         if agent.kind == "workflow":
-            raise AppError(403, "workflow_agent_required", "Use the process manager workflow interface.")
+            raise AppError(
+                403,
+                "workflow_agent_required",
+                "Use the process manager workflow interface.",
+            )
         if (body.action == "content_strategy") != (agent.kind == "strategy"):
             raise AppError(
                 403,

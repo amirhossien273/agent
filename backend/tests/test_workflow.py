@@ -124,6 +124,19 @@ async def test_workflow_progression_review_and_no_overlap(api):
     approval = f"{endpoint}/{run_id}/approve"
     response = await api.post(approval, headers=headers, json={"item_ids": [item_id]})
     assert response.status_code == 200, response.text
+    for kind, expected_action in (
+        ("seo", "seo_audit"),
+        ("strategy", "content_strategy"),
+        ("content", "generate_content"),
+    ):
+        filtered = await api.get(
+            "/api/v1/tasks",
+            headers=headers,
+            params={"website_id": site, "agent_kind": kind, "limit": 1},
+        )
+        assert filtered.status_code == 200, filtered.text
+        assert filtered.json()["total"] == 1
+        assert filtered.json()["items"][0]["action"] == expected_action
     updated = response.json()
     assert updated["state"] == "content" and len(updated["content_task_ids"]) == 1
     task_id = updated["content_task_ids"][0]

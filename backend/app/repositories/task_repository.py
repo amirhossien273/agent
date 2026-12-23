@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import insert_for, lock_sqlite_writes
 from app.core.security import now
-from app.entities import ScheduledTask, Task, TaskStep, ToolExecution
+from app.entities import Agent, ScheduledTask, Task, TaskStep, ToolExecution
 from app.repositories.base_repository import BaseRepository
 
 
@@ -46,12 +46,23 @@ class TaskRepository(BaseRepository[Task]):
         limit: int,
         sort: str,
         action: str | None = None,
+        agent_kind: str | None = None,
     ):
         query = self.query().where(Task.workspace_id == workspace_id)
         if state:
             query = query.where(Task.state == state)
         if website_id:
             query = query.where(Task.website_id == website_id)
+        if agent_kind == "unassigned":
+            query = query.where(Task.agent_id.is_(None))
+        elif agent_kind:
+            query = query.where(
+                Task.agent_id.in_(
+                    select(Agent.id).where(
+                        Agent.workspace_id == workspace_id, Agent.kind == agent_kind
+                    )
+                )
+            )
         if action:
             query = query.where(Task.payload["action"].as_string() == action)
         order = Task.created_at.desc() if sort == "newest" else Task.created_at
