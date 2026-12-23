@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { Component, useState, useRef } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
+import { BrandReadiness } from '@/components/workflows/BrandReadiness'
 import { WorkflowRunReport } from '@/components/workflows/WorkflowRunReport'
 import { AgentHeading } from '@/components/agents/AgentCharacter'
 import { useCopy } from '@/i18n/useCopy'
@@ -475,6 +476,7 @@ function WorkflowWorkspace({ site }) {
   const manager = can('reviewTasks')
   return (
     <div className="stack">
+      <BrandReadiness key={site.id} site={site} />
       <div className="split">
         <p>{copy('workflow_explanation')}</p>
         {manager && <Button onClick={() => setCreating((v) => !v)}>{copy('workflow_new')}</Button>}

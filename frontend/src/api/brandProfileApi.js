@@ -14,4 +14,4 @@ export const brandProfileApi = baseApi.injectEndpoints({
   }),
 })
 
-export const { useGetBrandProfileQuery } = brandProfileApi
+export const { useGetBrandProfileQuery, useSaveBrandProfileMutation } = brandProfileApi

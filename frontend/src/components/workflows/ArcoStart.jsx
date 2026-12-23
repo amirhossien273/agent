@@ -10,6 +10,7 @@ import { AgentAvatar } from '@/components/agents/AgentCharacter'
 import { MaterialSymbol } from '@/components/ui/MaterialSymbol'
 import { Button } from '@/components/ui/Button'
 import { Wizard, WizardReview } from '@/components/wizard/Wizard'
+import { BrandReadiness } from './BrandReadiness'
 import { WorkflowRunReport } from './WorkflowRunReport'
 import {
   useCreateWorkflowMutation,
@@ -140,6 +141,7 @@ export function ArcoFirstWizard({ site, onCreated, onSkip }) {
           <p className="muted">{copy('arco_welcome_help')}</p>
         </div>
       </div>
+      <BrandReadiness key={site.id} site={site} />
       <div className="strategy-conversation">
         <Wizard
           form={form}

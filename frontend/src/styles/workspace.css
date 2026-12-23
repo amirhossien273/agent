@@ -1822,3 +1822,20 @@ body {
 @media (max-width: 700px) {
   .arco-start-banner .agent-avatar { inline-size: 3.75rem; block-size: 3.75rem; }
 }
+
+.brand-readiness-meter { display: grid; gap: .45rem; }
+.brand-readiness-percent { font-size: clamp(1.7rem, 3vw, 2.2rem); color: var(--ink); }
+.brand-readiness-meter progress {
+  appearance: none; inline-size: 100%; block-size: .75rem; border: 0;
+  border-radius: 999px; overflow: hidden; background: var(--surface-raised);
+  accent-color: var(--accent);
+}
+.brand-readiness-meter progress::-webkit-progress-bar { background: var(--surface-raised); }
+.brand-readiness-meter progress::-webkit-progress-value { background: linear-gradient(90deg, #7358e9, #46ba86); border-radius: 999px; }
+.brand-readiness-meter progress::-moz-progress-bar { background: linear-gradient(90deg, #7358e9, #46ba86); border-radius: 999px; }
+.brand-readiness-checklist { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .45rem; margin: 0; padding: 0; }
+.brand-readiness-checklist li { display: flex; align-items: center; gap: .5rem; border-radius: .7rem; padding: .55rem; background: var(--surface-raised); }
+.brand-readiness-checklist li[data-complete='true'] > :first-child { color: #319c72; }
+.brand-readiness-checklist li > :last-child { margin-inline-start: auto; }
+.brand-answer { min-block-size: 6rem; }
+.dialog-content.brand-readiness-dialog { inline-size: min(94vw, 54rem); }
