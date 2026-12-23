@@ -13,6 +13,7 @@ export const baseApi = createApi({
     'Tool',
     'Conversation',
     'Task',
+    'Strategy',
     'TaskSteps',
     'Content',
     'ContentVersions',

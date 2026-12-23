@@ -262,7 +262,9 @@ function Chat({ id, detail }) {
               action={action}
               conversationId={id}
               sites={sites.data?.items || []}
-              agents={(agents.data?.items || []).filter((agent) => agent.kind !== 'seo')}
+              agents={(agents.data?.items || []).filter(
+                (agent) => !agent.kind || agent.kind === 'content',
+              )}
               templates={templates.data?.items || []}
               models={models.data?.items || []}
               modelState={models.isSuccess}

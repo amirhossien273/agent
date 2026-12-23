@@ -1,0 +1,36 @@
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.entities import ContentStrategy, ContentStrategyItem
+from app.repositories.base_repository import BaseRepository
+
+
+class StrategyRepository(BaseRepository[ContentStrategy]):
+    def __init__(self, session: AsyncSession):
+        super().__init__(session, ContentStrategy)
+
+    async def history(self, workspace_id, website_id, page, limit):
+        return await self.paginate(
+            self.query()
+            .where(
+                ContentStrategy.workspace_id == workspace_id,
+                ContentStrategy.website_id == website_id,
+            )
+            .order_by(ContentStrategy.created_at.desc(), ContentStrategy.id),
+            page,
+            limit,
+        )
+
+
+class StrategyItemRepository(BaseRepository[ContentStrategyItem]):
+    def __init__(self, session: AsyncSession):
+        super().__init__(session, ContentStrategyItem)
+
+    async def items(self, workspace_id, strategy_id):
+        return await self.get_all(
+            self.query()
+            .where(
+                ContentStrategyItem.workspace_id == workspace_id,
+                ContentStrategyItem.strategy_id == strategy_id,
+            )
+            .order_by(ContentStrategyItem.position)
+        )

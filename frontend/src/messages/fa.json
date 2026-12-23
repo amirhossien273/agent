@@ -15,7 +15,8 @@
       "assistant": "ساخت و ویرایش با گفت‌وگو",
       "websites": "اتصال و مدیریت وردپرس",
       "content": "برگه‌ها، نوشته‌ها و پیش‌نویس‌ها",
-      "tasks": "پیگیری اجراها و تأییدها"
+      "tasks": "پیگیری اجراها و تأییدها",
+      "strategyAgent": "برنامه‌ریزی و اولویت‌بندی محتوا"
     },
     "seoAgent": "تحلیل‌گر سئو",
     "workspaceContext": "فضای کار شما",
@@ -227,7 +228,8 @@
     "seo": "سئو",
     "reports": "گزارش‌ها",
     "brands": "پروفایل‌های برند",
-    "connectionNeeded": "برای دیدن محتوا، ابتدا اتصال وردپرس را آزمایش کن."
+    "connectionNeeded": "برای دیدن محتوا، ابتدا اتصال وردپرس را آزمایش کن.",
+    "strategyAgent": "استراتژیست محتوا"
   },
   "nav": {
     "dashboard": "داشبورد",
@@ -709,6 +711,31 @@
     "pages": "صفحه‌ها",
     "categories": "دسته‌ها",
     "tags": "برچسب‌ها",
-    "media": "رسانه‌ها"
+    "media": "رسانه‌ها",
+    "strategy_agent": "استراتژیست محتوا",
+    "strategy_source": "از کدام گزارش سئو استفاده کنیم؟",
+    "strategy_goal": "هدف محتوایی شما چیست؟",
+    "strategy_scope": "برای چه بازه‌ای برنامه می‌خواهید؟",
+    "strategy_review": "مرور برنامه",
+    "strategy_create": "ساخت برنامه محتوایی",
+    "strategy_error": "انجام درخواست ممکن نبود؛ دوباره تلاش کنید.",
+    "strategy_loading": "در حال دریافت…",
+    "strategy_choose_report": "انتخاب گزارش تکمیل‌شده",
+    "strategy_no_reports": "ابتدا یک تحلیل سئو انجام دهید",
+    "strategy_source_limit": "حداکثر ۴۰ گزارش از تحلیل انتخابی مبنای پیشنهادها هستند.",
+    "strategy_audience": "مخاطب هدف (اختیاری)",
+    "strategy_days": "بازه برنامه (روز)",
+    "strategy_count": "تعداد پیشنهادها",
+    "strategy_evidence": "گزارش‌های مبنا",
+    "strategy_priority_high": "اولویت بالا",
+    "strategy_priority_medium": "اولویت متوسط",
+    "strategy_priority_low": "اولویت پایین",
+    "strategy_keyword": "کلمه کلیدی",
+    "strategy_brief": "شرح وظیفه",
+    "strategy_select": "انتخاب برای تولید",
+    "strategy_approve": "تأیید و ساخت تسک‌های محتوا",
+    "strategy_history": "برنامه‌های قبلی",
+    "strategy_new": "برنامه جدید",
+    "strategy_empty": "هنوز برنامه‌ای ثبت نشده است."
   }
 }

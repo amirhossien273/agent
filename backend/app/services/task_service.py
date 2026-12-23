@@ -27,7 +27,7 @@ from app.repositories.user_repository import UserRepository
 from app.schemas.seo_schema import SEOHandoffInput
 from app.schemas.task_schema import TaskInput
 from app.services.access import Scope, audit, membership, require_scoped, scoped
-from app.services.agent_service import default_seo_agent
+from app.services.agent_service import default_seo_agent, default_strategy_agent
 from app.services.ai_model_service import AIModelService
 from app.services.user_service import UserService
 from app.tools.registry import registry
@@ -324,6 +324,21 @@ async def create_task(
     site = await scoped(db, Website, scope.workspace_id, body.website_id)
     if not site.active:
         raise AppError(409, "website_inactive", "The website connection is inactive.")
+    if body.action == "content_strategy":
+        from pydantic import ValidationError
+
+        from app.schemas.strategy_schema import StrategyInput
+        from app.services.content_strategy_service import validate_audit
+
+        try:
+            args = StrategyInput.model_validate(body.parameters)
+        except ValidationError as error:
+            raise AppError(
+                422, "invalid_strategy", "Check the strategy input."
+            ) from error
+        await validate_audit(db, scope.workspace_id, site.id, args.audit_task_id)
+        if body.agent_id is None:
+            body.agent_id = (await default_strategy_agent(db, scope)).id
     if body.action == "seo_audit":
         if (
             "custom_criteria" in body.parameters
@@ -370,6 +385,12 @@ async def create_task(
         agent = await scoped(db, Agent, scope.workspace_id, body.agent_id)
         if not agent.enabled:
             raise AppError(409, "agent_disabled", "Select an enabled agent.")
+        if (body.action == "content_strategy") != (agent.kind == "strategy"):
+            raise AppError(
+                403,
+                "strategy_agent_required",
+                "Use the dedicated strategist for planning only.",
+            )
         if body.action == "seo_audit" and agent.kind != "seo":
             raise AppError(422, "seo_agent_required", "Select an SEO agent.")
         if agent.kind == "seo" and body.action != "seo_audit":

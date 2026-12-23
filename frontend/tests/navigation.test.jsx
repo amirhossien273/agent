@@ -14,6 +14,7 @@ test('SEO agent is accessible between assistant and website cards', () => {
   expect(links.map((link) => link.getAttribute('href'))).toEqual([
     '/agents/chat',
     '/seo',
+    '/strategy',
     '/websites/site-1',
     '/contents',
     '/tasks',

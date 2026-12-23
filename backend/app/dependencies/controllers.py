@@ -10,6 +10,7 @@ from app.controllers.content_controller import ContentController
 from app.controllers.conversation_controller import ConversationController
 from app.controllers.media_controller import MediaController
 from app.controllers.report_controller import ReportController
+from app.controllers.strategy_controller import StrategyController
 from app.controllers.task_controller import TaskController
 from app.controllers.user_controller import UserController
 from app.controllers.website_controller import WebsiteController
@@ -21,6 +22,7 @@ from app.repositories.content_repository import ContentRepository
 from app.repositories.conversation_repository import ConversationRepository
 from app.repositories.media_repository import MediaRepository
 from app.repositories.report_repository import ReportRepository
+from app.repositories.strategy_repository import StrategyRepository
 from app.repositories.task_repository import TaskRepository
 from app.repositories.user_repository import UserRepository
 from app.repositories.website_repository import WebsiteRepository
@@ -30,6 +32,7 @@ from app.services.ai_model_service import AIModelService
 from app.services.auth_service import AuthService
 from app.services.configuration_service import ConfigurationService
 from app.services.content_service import ContentService
+from app.services.content_strategy_service import ContentStrategyService
 from app.services.conversation_service import ConversationService
 from app.services.media_service import MediaService
 from app.services.report_service import ReportService
@@ -127,3 +130,10 @@ def provide_ai_model_controller(db: DB) -> AIModelController:
 
 
 AIModelControllerDep = Annotated[AIModelController, Depends(provide_ai_model_controller)]
+
+
+def provide_strategy_controller(db: DB) -> StrategyController:
+    return StrategyController(ContentStrategyService(StrategyRepository(db)))
+
+
+StrategyControllerDep = Annotated[StrategyController, Depends(provide_strategy_controller)]

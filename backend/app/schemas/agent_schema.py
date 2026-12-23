@@ -9,7 +9,7 @@ from app.schemas.responses import ResponseSchema
 
 class AgentInput(Input):
     name: Name
-    kind: Literal["content", "seo"] = "content"
+    kind: Literal["content", "seo", "strategy"] = "content"
     instructions: str = Field("", max_length=8000)
     enabled: bool = True
     allowed_tools: list[str] = Field(default_factory=list, max_length=40)

@@ -1682,3 +1682,9 @@ body {
 .seo-history-panel h2 { margin: 0; }
 .seo-history-panel > p { margin: 0; color: var(--muted); }
 .seo-history-list { display: grid; gap: .5rem; max-block-size: min(16rem, 32vh); overflow-y: auto; }
+
+.module-art[data-module='strategyAgent'] {
+  background-image: url('/illustrations/content-strategy.svg');
+  background-size: contain;
+  background-position: center;
+}

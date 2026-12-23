@@ -285,6 +285,10 @@ class AgentEngine:
                         "text",
                         "analysis",
                         "seo_audit",
+                        "strategy_id",
+                        "strategy_items",
+                        "reports_used",
+                        "report_count",
                     }
                 }
                 accumulated = {}

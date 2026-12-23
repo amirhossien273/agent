@@ -16,6 +16,7 @@ class TaskInput(BaseModel):
     action: Literal[
         "agent",
         "seo_audit",
+        "content_strategy",
         "seo_remediation",
         "generate_content",
         "create_post",

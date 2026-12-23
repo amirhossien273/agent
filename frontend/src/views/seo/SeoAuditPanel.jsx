@@ -62,7 +62,7 @@ export function SeoAuditPanel({ site }) {
   const { can } = usePermissions()
   const { currentData: agents } = useGetAgentsQuery()
   const contentAgents = (agents?.items || []).filter(
-    (agent) => agent.enabled && agent.kind !== 'seo',
+    (agent) => agent.enabled && (!agent.kind || agent.kind === 'content'),
   )
   const mutate = useMutationDispatcher()
   const action = useAction()

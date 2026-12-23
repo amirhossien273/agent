@@ -38,6 +38,12 @@ class ConversationService:
         await scoped(db, Website, scope.workspace_id, body.website_id)
         if body.agent_id:
             agent = await scoped(db, Agent, scope.workspace_id, body.agent_id)
+            if agent.kind != "content":
+                raise AppError(
+                    422,
+                    "content_agent_required",
+                    "Use the dedicated feature for this agent.",
+                )
             if not agent.enabled:
                 raise AppError(409, "agent_disabled", "Select an enabled agent.")
         row = await self.repository.create(

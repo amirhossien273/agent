@@ -15,7 +15,8 @@
       "assistant": "Create and edit through chat",
       "websites": "Connect and manage WordPress",
       "content": "Pages, posts, and drafts",
-      "tasks": "Track runs and review approvals"
+      "tasks": "Track runs and review approvals",
+      "strategyAgent": "Plan and prioritize content"
     },
     "seoAgent": "SEO Analyst",
     "workspaceContext": "Your workspace",
@@ -227,7 +228,8 @@
     "seo": "SEO",
     "reports": "Reports",
     "brands": "Brand profiles",
-    "connectionNeeded": "Test the WordPress connection before browsing content."
+    "connectionNeeded": "Test the WordPress connection before browsing content.",
+    "strategyAgent": "Content Strategist"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -709,6 +711,31 @@
     "pages": "pages",
     "categories": "categories",
     "tags": "tags",
-    "media": "media"
+    "media": "media",
+    "strategy_agent": "Content Strategist",
+    "strategy_source": "Which SEO audit should we use?",
+    "strategy_goal": "What is your content goal?",
+    "strategy_scope": "What timeframe should we plan for?",
+    "strategy_review": "Review plan request",
+    "strategy_create": "Create content strategy",
+    "strategy_error": "Request failed; please try again.",
+    "strategy_loading": "Loading…",
+    "strategy_choose_report": "Choose a completed audit",
+    "strategy_no_reports": "Run an SEO audit first",
+    "strategy_source_limit": "Up to 40 reports from the selected audit inform recommendations.",
+    "strategy_audience": "Target audience (optional)",
+    "strategy_days": "Planning period (days)",
+    "strategy_count": "Number of proposals",
+    "strategy_evidence": "Source reports",
+    "strategy_priority_high": "High priority",
+    "strategy_priority_medium": "Medium priority",
+    "strategy_priority_low": "Low priority",
+    "strategy_keyword": "Keyword",
+    "strategy_brief": "Content brief",
+    "strategy_select": "Select for drafting",
+    "strategy_approve": "Approve and create content tasks",
+    "strategy_history": "Previous strategies",
+    "strategy_new": "New strategy",
+    "strategy_empty": "No strategies yet."
   }
 }

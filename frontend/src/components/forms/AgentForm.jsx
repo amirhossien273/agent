@@ -72,6 +72,7 @@ export function AgentForm({ agent, onSaved }) {
           <select {...register('kind')}>
             <option value="content">{copy('content_agent')}</option>
             <option value="seo">{copy('seo_agent')}</option>
+            <option value="strategy">{copy('strategy_agent')}</option>
           </select>
         </label>
       )}

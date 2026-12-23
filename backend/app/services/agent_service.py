@@ -74,6 +74,12 @@ def agent_view(row: Agent, *fields: str) -> dict:
 
 
 def validate_tools(kind: str, names: list[str]) -> list[str]:
+    if kind == "strategy":
+        if names and names != ["generate_content_strategy"]:
+            raise AppError(
+                422, "strategy_tools", "Strategy agents can only plan content."
+            )
+        return ["generate_content_strategy"]
     if kind == "seo":
         names = names or ["audit_website_seo"]
         if "audit_website_seo" not in names or any(
@@ -111,4 +117,23 @@ async def default_seo_agent(db, scope: Scope) -> Agent:
             "agent_disabled",
             "The SEO agent is disabled. A workspace manager must enable it.",
         )
+    return agent
+
+
+async def default_strategy_agent(db, scope: Scope) -> Agent:
+    await WorkspaceRepository(db).lock_workspace(scope.workspace_id)
+    repository = AgentRepository(db)
+    agent = await repository.default_agent(scope.workspace_id, "strategy")
+    if agent is None:
+        agent = await repository.create(
+            workspace_id=scope.workspace_id,
+            name="Content Strategist",
+            kind="strategy",
+            enabled=True,
+            instructions="Plan content, never publish or edit WordPress.",
+            allowed_tools=["generate_content_strategy"],
+        )
+        audit(db, scope, "agent.strategy_provisioned", agent_id=str(agent.id))
+    if not agent.enabled:
+        raise AppError(409, "agent_disabled", "The content strategist is disabled.")
     return agent

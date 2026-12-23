@@ -36,3 +36,18 @@ class SEOAuditRepository(BaseRepository[SEOAuditReport]):
                 SEOAuditReport.remote_id == remote_id,
             )
         )
+
+    async def strategy_reports(
+        self, workspace_id: UUID, website_id: UUID, task_id: UUID, limit: int
+    ):
+        return await self.paginate(
+            self.query()
+            .where(
+                SEOAuditReport.workspace_id == workspace_id,
+                SEOAuditReport.website_id == website_id,
+                SEOAuditReport.task_id == task_id,
+            )
+            .order_by(SEOAuditReport.remote_id, SEOAuditReport.id),
+            1,
+            limit,
+        )

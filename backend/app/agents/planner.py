@@ -54,6 +54,12 @@ class ExecutionPolicy:
 
     def authorize(self, tool: BaseTool) -> None:
         self.scope.require(tool.permission)
+        if bool(self.agent and self.agent.kind == "strategy") != (
+            tool.name == "generate_content_strategy"
+        ):
+            raise AppError(
+                403, "strategy_tool_blocked", "Strategy agents can only plan content."
+            )
         if self.agent and self.agent.kind == "seo" and tool.policy != "read":
             raise AppError(
                 403, "tool_blocked", "SEO agents may only use read-only tools."
@@ -97,6 +103,8 @@ def step(tool: str, **arguments) -> StepInput:
 
 def structured_plan(body: TaskInput, default_status: str = "draft") -> list[StepInput]:
     params = body.parameters
+    if body.action == "content_strategy":
+        return [step("generate_content_strategy", **params)]
     if body.action == "seo_audit":
         return [step("audit_website_seo", **params)]
     if body.action == "seo_remediation":

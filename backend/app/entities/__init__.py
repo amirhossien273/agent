@@ -4,6 +4,8 @@ from app.entities.ai_provider import AIProviderConfig
 from app.entities.ai_usage_log import AIUsageLog
 from app.entities.base import Base, Record, WorkspaceRecord
 from app.entities.content import Content
+from app.entities.content_strategy import ContentStrategy
+from app.entities.content_strategy_item import ContentStrategyItem
 from app.entities.content_version import ContentVersion
 from app.entities.conversation import Conversation
 from app.entities.media_asset import MediaAsset
@@ -31,6 +33,8 @@ __all__ = [
     "Base",
     "BrandProfile",
     "Content",
+    "ContentStrategy",
+    "ContentStrategyItem",
     "ContentVersion",
     "Conversation",
     "MediaAsset",
