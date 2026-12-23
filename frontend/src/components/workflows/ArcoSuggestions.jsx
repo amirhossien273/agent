@@ -145,48 +145,73 @@ export function ArcoSuggestions({ site, onCreated, onClose }) {
               [copy('strategy_audience'), plan.audience],
               [copy('workflow_schedule'), copy('workflow_every_' + plan.interval_days)],
               [copy('strategy_count'), plan.item_count],
-              [copy('workflow_policy_question'), copy('workflow_policy_' + policy)],
+              [
+                copy('workflow_policy_question'),
+                copy(
+                  plan.diagnostic_only ? 'arco_diagnostic_read_only' : 'workflow_policy_' + policy,
+                ),
+              ],
             ]}
           />
-          <ol className="arco-plan-list">
-            {plan.run_audit && (
+          {plan.diagnostic_only ? (
+            <ol className="arco-plan-list">
+              <li>
+                <AgentAvatar agent="strategyAgent" size={48} />
+                {copy('arco_diagnostic_readiness')}
+              </li>
               <li>
                 <AgentAvatar agent="seoAgent" size={48} />
-                {copy('arco_step_seo')}
+                {copy('arco_diagnostic_seo')}
               </li>
-            )}
-            {plan.run_growth && (
               <li>
                 <AgentAvatar agent="growthAgent" size={48} />
-                {copy('arco_step_growth')}
+                {copy('arco_diagnostic_optional_growth')}
               </li>
-            )}
-            <li>
-              <AgentAvatar agent="strategyAgent" size={48} />
-              {copy('arco_step_strategy')}
-            </li>
-            <li>
-              <AgentAvatar agent="assistant" size={48} />
-              {copy(policy === 'drafts' ? 'arco_step_content_auto' : 'arco_step_content')}
-            </li>
-          </ol>
-          <label>
-            {copy('workflow_policy_question')}
-            <select
-              value={policy}
-              disabled={result.isLoading}
-              onChange={(e) => {
-                setPolicy(e.target.value)
-                key.current = null
-              }}
-            >
-              <option value="review">{copy('workflow_policy_review')}</option>
-              <option value="drafts">{copy('workflow_policy_drafts')}</option>
-            </select>
-          </label>
-          <p>
-            {copy(policy === 'drafts' ? 'workflow_policy_drafts_help' : 'workflow_review_help')}
-          </p>
+            </ol>
+          ) : (
+            <>
+              <ol className="arco-plan-list">
+                {plan.run_audit && (
+                  <li>
+                    <AgentAvatar agent="seoAgent" size={48} />
+                    {copy('arco_step_seo')}
+                  </li>
+                )}
+                {plan.run_growth && (
+                  <li>
+                    <AgentAvatar agent="growthAgent" size={48} />
+                    {copy('arco_step_growth')}
+                  </li>
+                )}
+                <li>
+                  <AgentAvatar agent="strategyAgent" size={48} />
+                  {copy('arco_step_strategy')}
+                </li>
+                <li>
+                  <AgentAvatar agent="assistant" size={48} />
+                  {copy(policy === 'drafts' ? 'arco_step_content_auto' : 'arco_step_content')}
+                </li>
+              </ol>
+              <label>
+                {copy('workflow_policy_question')}
+                <select
+                  value={policy}
+                  disabled={result.isLoading}
+                  onChange={(e) => {
+                    setPolicy(e.target.value)
+                    key.current = null
+                  }}
+                >
+                  <option value="review">{copy('workflow_policy_review')}</option>
+                  <option value="drafts">{copy('workflow_policy_drafts')}</option>
+                </select>
+              </label>
+              <p>
+                {copy(policy === 'drafts' ? 'workflow_policy_drafts_help' : 'workflow_review_help')}
+              </p>
+            </>
+          )}
+          {plan.diagnostic_only && <p>{copy('arco_diagnostic_confirm_help')}</p>}
           {error && <p role="alert">{error}</p>}
           <div className="split">
             <Button type="button" variant="secondary" disabled={result.isLoading} onClick={back}>

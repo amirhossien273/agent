@@ -21,6 +21,7 @@ class WorkflowInput(BaseModel):
     start_at: AwareDatetime | None = None
     item_count: int = Field(5, ge=1, le=12)
     approval_policy: Literal["review", "drafts"] = "review"
+    diagnostic_only: bool = False
     run_audit: bool = True
     run_growth: bool = False
     growth_days: int = Field(28, ge=7, le=90)
@@ -55,6 +56,8 @@ class WorkflowRunResponse(ResponseSchema):
     workflow_id: UUID
     scheduled_for: ResponseTimestamp
     state: str
+    readiness_task_id: UUID | None = None
+    posts_audit_task_id: UUID | None = None
     audit_task_id: UUID | None
     growth_task_id: UUID | None = None
     strategy_task_id: UUID | None

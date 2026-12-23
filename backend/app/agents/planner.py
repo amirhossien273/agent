@@ -119,8 +119,13 @@ def structured_plan(body: TaskInput, default_status: str = "draft") -> list[Step
     params = body.parameters
     if body.action == "growth_report":
         return [step("collect_growth_report", **params)]
-    if body.action == "content_strategy":
-        return [step("generate_content_strategy", **params)]
+    if body.action in {"content_strategy", "site_readiness"}:
+        return [
+            step(
+                "generate_content_strategy",
+                **{**params, "assessment_only": body.action == "site_readiness"},
+            )
+        ]
     if body.action == "seo_audit":
         return [step("audit_website_seo", **params)]
     if body.action in {"seo_remediation", "strategy_revision"}:

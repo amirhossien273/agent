@@ -11,7 +11,7 @@ class SiteReadinessReport(WorkspaceRecord, Base):
     __tablename__ = "site_readiness_reports"
 
     website_id: Mapped[UUID] = mapped_column(ForeignKey("websites.id"), index=True)
-    strategy_id: Mapped[UUID] = mapped_column(
+    strategy_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("content_strategies.id"), unique=True
     )
     task_id: Mapped[UUID] = mapped_column(ForeignKey("tasks.id"), unique=True)

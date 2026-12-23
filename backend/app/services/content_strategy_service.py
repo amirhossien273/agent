@@ -66,6 +66,33 @@ async def generate_strategy(ctx, args: StrategyInput):
     inventory, readiness, stage = await inventory_and_assess(
         ctx, provider, brand, args.goal
     )
+    if args.assessment_only:
+        report = await ReadinessRepository(ctx.db).create(
+            workspace_id=ctx.site.workspace_id,
+            website_id=ctx.site.id,
+            task_id=ctx.task.id,
+            strategy_id=None,
+            stage=stage,
+            assessment=readiness.model_dump(mode="json"),
+            inventory={
+                key: {
+                    **value,
+                    "items": [
+                        {k: v for k, v in item.items() if k != "content_sample"}
+                        for item in value["items"]
+                    ],
+                }
+                for key, value in inventory.items()
+            },
+        )
+        return {
+            "readiness_report_id": str(report.id),
+            "site_readiness": {
+                "stage": stage,
+                "summary": readiness.summary,
+                "totals": {key: value["total"] for key, value in inventory.items()},
+            },
+        }
     source = (
         await validate_audit(
             ctx.db, ctx.site.workspace_id, ctx.site.id, args.audit_task_id
@@ -76,10 +103,27 @@ async def generate_strategy(ctx, args: StrategyInput):
         )
     )
     reports, total = [], 0
-    if source:
-        reports, total = await SEOAuditRepository(ctx.db).strategy_reports(
-            ctx.site.workspace_id, ctx.site.id, source.id, MAX_REPORTS
+    sources = [source] if source else []
+    if not args.audit_task_id or args.include_other_collection:
+        for collection in ("pages", "posts"):
+            other = await TaskRepository(ctx.db).latest_seo_audit(
+                ctx.site.workspace_id, ctx.site.id, collection
+            )
+            if other and all(
+                other.payload.get("parameters", {}).get("collection")
+                != candidate.payload.get("parameters", {}).get("collection")
+                for candidate in sources
+            ):
+                sources.append(other)
+    for candidate in sources:
+        batch, count = await SEOAuditRepository(ctx.db).strategy_reports(
+            ctx.site.workspace_id,
+            ctx.site.id,
+            candidate.id,
+            MAX_REPORTS // len(sources),
         )
+        reports.extend(batch)
+        total += count
     report_ids = {row.id for row in reports}
     if not reports:
         source = None

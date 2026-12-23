@@ -82,3 +82,22 @@ supports idempotent retries, and rejects stale or overlapping recommendations.
 While any workflow is active or has unfinished runs on the site, recommendations
 are suppressed; a manager may still create a manual workflow deliberately.
 No network call, task creation, or LLM usage occurs merely by viewing suggestions.
+
+## Initial discovery before execution
+
+Onboarding and an assessment recommendation create a one-time diagnostic
+workflow (`diagnostic_only=true`). Arco queues the standalone read-only
+`site_readiness` task for Pelo, waits for its persisted inventory and readiness
+assessment, then queues Zumo's published-page and post audits sequentially.
+An empty collection completes with zero audited items; no prior report is
+required. Rizo receives a task only when an uploaded CSV exists. The completed
+run contains task links, readiness findings, site totals, SEO totals and any
+performance results. The next plan is suggested only after the diagnostic
+run finishes; no drafts or WordPress changes are produced by diagnostics.
+
+Technical findings are limited to exposed WordPress metadata (e.g. explicit
+robots noindex and canonical evidence); actual Google index status, crawl
+coverage, robots.txt and live performance are not inferred. Install Alembic
+revision `0010_initial_diagnostics` before restarting API and worker. Existing
+reports and workflow runs remain intact; diagnostic tasks have independent
+readiness reports and explicit links in the run.

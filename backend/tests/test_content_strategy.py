@@ -310,3 +310,83 @@ async def test_new_site_without_audit_proposes_pages_and_review_tasks(api, monke
         task = await db.get(Task, UUID(draft_id))
         assert task.payload["parameters"]["status"] == "draft"
         task.state = "cancelled"
+
+
+async def test_standalone_readiness_reads_empty_wordpress_without_generating_plan(
+    api, monkeypatch
+):
+    from app.repositories.strategy_repository import ReadinessRepository
+
+    _, _, headers = await signup(api)
+    site = await website(api, headers)
+
+    class WordPress:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_):
+            pass
+
+        async def list_items(self, collection, **kwargs):
+            return {"items": [], "total": 0, "pages": 0}
+
+    class Model:
+        async def generate_structured_output(self, _instructions, data, schema):
+            assert schema is ReadinessAssessment
+            assert data["inventory"]["pages"]["total"] == 0
+            return schema.model_validate(
+                {
+                    "summary": "New empty site",
+                    "findings": [
+                        {
+                            "role": "Home",
+                            "status": "missing",
+                            "reason": "No existing pages",
+                            "page_ids": [],
+                        }
+                    ],
+                }
+            )
+
+    async def model(*_):
+        return Model()
+
+    async def wp(*_):
+        return WordPress()
+
+    monkeypatch.setattr(tool_context, "client_for", wp)
+    monkeypatch.setattr(tool_context, "provider_for", model)
+    response = await api.post(
+        "/api/v1/tasks",
+        headers=headers,
+        json={
+            "website_id": site,
+            "action": "site_readiness",
+            "parameters": {"goal": "Launch"},
+        },
+    )
+    assert response.status_code == 202, response.text
+    lease = await claim("readiness-test")
+    assert lease[0] == UUID(response.json()["id"])
+    await AgentEngine().run(*lease)
+    result = (
+        await api.get("/api/v1/tasks/" + response.json()["id"], headers=headers)
+    ).json()
+    assert result["state"] == "completed", result
+    assert result["result"]["site_readiness"]["stage"] == "foundation"
+    assert "strategy_id" not in result["result"]
+    async with session_factory()() as db:
+        task = await db.get(Task, UUID(response.json()["id"]))
+        readiness = await ReadinessRepository(db).for_task(
+            task.workspace_id, task.website_id, task.id
+        )
+        assert (
+            readiness
+            and readiness.strategy_id is None
+            and readiness.inventory["pages"]["total"] == 0
+        )
+    assert (
+        await api.get(
+            "/api/v1/strategies", params={"website_id": site}, headers=headers
+        )
+    ).json()["total"] == 0

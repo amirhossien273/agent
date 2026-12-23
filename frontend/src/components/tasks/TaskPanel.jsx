@@ -73,6 +73,16 @@ export function TaskPanel({ id, compact = false, onRequestChanges }) {
                   </Link>
                 </div>
               )}
+              {task.result.site_readiness && (
+                <div className="card stack">
+                  <h3>{copy('arco_diagnostic_readiness')}</h3>
+                  <p dir="auto">{task.result.site_readiness.summary}</p>
+                  <p>
+                    {copy('seo_audit_pages')}: {task.result.site_readiness.totals?.pages ?? '—'} ·{' '}
+                    {copy('seo_audit_posts')}: {task.result.site_readiness.totals?.posts ?? '—'}
+                  </p>
+                </div>
+              )}
               {!compact && task.instruction && (
                 <p className="preserve" dir="auto">
                   {task.instruction}

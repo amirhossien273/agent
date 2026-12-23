@@ -288,6 +288,8 @@ class AgentEngine:
                         "seo_audit",
                         "strategy_id",
                         "growth_report_id",
+                        "readiness_report_id",
+                        "site_readiness",
                         "strategy_items",
                         "reports_used",
                         "report_count",

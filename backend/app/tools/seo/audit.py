@@ -1,7 +1,12 @@
 from app.exceptions.domain import AppError
 from app.repositories.seo_audit_repository import SEOAuditRepository
 from app.schemas.seo_schema import SEOAuditInput
-from app.services.seo_audit_service import DEFAULT_CRITERIA, audit_page, finding
+from app.services.seo_audit_service import (
+    DEFAULT_CRITERIA,
+    TECHNICAL_CRITERIA,
+    audit_page,
+    finding,
+)
 from app.tools.base import BaseTool
 from app.tools.context import ToolContext
 
@@ -28,9 +33,12 @@ def summary(
     }
 
 
-def missing_page(identifier: int, criteria: list[str], message: str) -> dict:
+def missing_page(
+    identifier: int, criteria: list[str], message: str, technical: bool = False
+) -> dict:
     labels = {
         **DEFAULT_CRITERIA,
+        **(TECHNICAL_CRITERIA if technical else {}),
         **{f"custom_{i + 1}": value for i, value in enumerate(criteria)},
     }
     return {
@@ -104,7 +112,10 @@ async def run_audit(ctx: ToolContext, args: SEOAuditInput) -> dict:
                 # A page deleted after inventory is not marked as a successful audit.
                 results.append(
                     missing_page(
-                        identifier, criteria, "The item was unavailable when audited."
+                        identifier,
+                        criteria,
+                        "The item was unavailable when audited.",
+                        args.technical,
                     )
                 )
                 continue
@@ -117,7 +128,10 @@ async def run_audit(ctx: ToolContext, args: SEOAuditInput) -> dict:
             if not args.remote_id and item.get("status") != "publish":
                 results.append(
                     missing_page(
-                        identifier, criteria, "The item is no longer published."
+                        identifier,
+                        criteria,
+                        "The item is no longer published.",
+                        args.technical,
                     )
                 )
                 continue
@@ -129,6 +143,7 @@ async def run_audit(ctx: ToolContext, args: SEOAuditInput) -> dict:
                     args.keyword,
                     criteria,
                     ctx.site.language,
+                    args.technical,
                 )
             )
 

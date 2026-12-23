@@ -26,7 +26,8 @@ async def test_recommendations_read_only_scoped_and_activation_idempotent(api):
     assert initial.status_code == 200, initial.text
     proposed = initial.json()["items"][0]
     assert proposed["kind"] == "assessment"
-    assert proposed["configuration"]["run_audit"] is False
+    assert proposed["configuration"]["run_audit"] is True
+    assert proposed["configuration"]["diagnostic_only"] is True
     assert proposed["configuration"]["approval_policy"] == "review"
     assert (await api.get("/api/v1/workflows", headers=headers, params=params)).json()[
         "total"
@@ -60,13 +61,13 @@ async def test_recommendations_read_only_scoped_and_activation_idempotent(api):
     updated = (await api.get(PATH, headers=headers, params=params)).json()["items"][0]
     assert updated["evidence"]["brand_name"] == "Actual brand"
     assert updated["configuration"]["audience"] == "Small businesses"
-    request = {"recommendation_id": updated["id"], "approval_policy": "drafts"}
+    request = {"recommendation_id": updated["id"], "approval_policy": "review"}
     keyed = {**headers, "Idempotency-Key": "recommendation-test"}
     created = await api.post(
         PATH + "/activate", headers=keyed, params=params, json=request
     )
     assert created.status_code == 201, created.text
-    assert created.json()["configuration"]["approval_policy"] == "drafts"
+    assert created.json()["configuration"]["approval_policy"] == "review"
     repeated = await api.post(
         PATH + "/activate", headers=keyed, params=params, json=request
     )

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { Component, useState, useRef } from 'react'
+import { Component, useState, useRef, useEffect } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { ArcoSuggestions } from '@/components/workflows/ArcoSuggestions'
 import { BrandReadiness } from '@/components/workflows/BrandReadiness'
@@ -371,7 +371,7 @@ function WorkflowReview({ workflowId, run, site, canReview }) {
   )
 }
 
-function WorkflowRuns({ id, site, canReview }) {
+function WorkflowRuns({ id, site, canReview, onRecommend }) {
   const copy = useCopy()
   const [page, setPage] = useState(1)
   const runs = useGetWorkflowRunsQuery({ id, page }, { pollingInterval: 3000 })
@@ -388,8 +388,20 @@ function WorkflowRuns({ id, site, canReview }) {
             <strong>{copy('workflow_state_' + run.state)}</strong>
             <span>{new Date(run.scheduled_for).toLocaleString()}</span>
           </div>
-          <WorkflowRunReport run={run} />
+          <WorkflowRunReport run={run} onRecommend={canReview ? onRecommend : undefined} />
           {run.error && <p role="alert">{run.error}</p>}
+          {run.readiness_task_id && (
+            <p>
+              {copy('arco_diagnostic_readiness')} · <TaskLink id={run.readiness_task_id} /> ·{' '}
+              {run.task_states[run.readiness_task_id]}
+            </p>
+          )}
+          {run.posts_audit_task_id && (
+            <p>
+              {copy('seo_audit_posts')} · <TaskLink id={run.posts_audit_task_id} /> ·{' '}
+              {run.task_states[run.posts_audit_task_id]}
+            </p>
+          )}
           {run.audit_task_id && (
             <p>
               {copy('seo_agent')} · <TaskLink id={run.audit_task_id} /> ·{' '}
@@ -476,6 +488,14 @@ function WorkflowWorkspace({ site }) {
   const list = useGetWorkflowsQuery({ website_id: site.id, page }, { pollingInterval: 5000 })
   const [patch, result] = usePatchWorkflowMutation()
   const manager = can('reviewTasks')
+  // A dashboard link lands on the recommendations section after the diagnostic report.
+  useEffect(() => {
+    if (manager && window.location.hash === '#arco-suggestions') {
+      // Defer this navigation-triggered state change outside the effect's render pass.
+      const id = setTimeout(() => setSuggesting(true), 0)
+      return () => clearTimeout(id)
+    }
+  }, [manager])
   return (
     <div className="stack">
       <BrandReadiness key={site.id} site={site} />
@@ -563,7 +583,16 @@ function WorkflowWorkspace({ site }) {
             </Button>
           )}
           {selected === workflow.id && (
-            <WorkflowRuns key={workflow.id} id={workflow.id} site={site} canReview={manager} />
+            <WorkflowRuns
+              key={workflow.id}
+              id={workflow.id}
+              site={site}
+              canReview={manager}
+              onRecommend={() => {
+                setCreating(false)
+                setSuggesting(true)
+              }}
+            />
           )}
         </section>
       ))}

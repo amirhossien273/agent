@@ -21,17 +21,13 @@ import { usePermissions } from '@/hooks/usePermissions'
 import { routes } from '@/constants/routes'
 
 const goals = [
-  { id: 'launch', icon: 'web', runAudit: false, interval: 0 },
-  { id: 'visibility', icon: 'travel_explore', runAudit: true, interval: 7 },
-  { id: 'customers', icon: 'groups', runAudit: true, interval: 7 },
+  { id: 'launch', icon: 'web' },
+  { id: 'visibility', icon: 'travel_explore' },
+  { id: 'customers', icon: 'groups' },
 ]
 const schema = z.object({
   goal: z.string().trim().min(1).max(1000),
   mode: z.enum(['launch', 'visibility', 'customers']),
-  interval: z.union([z.literal(0), z.literal(7), z.literal(30)]),
-  runAudit: z.boolean(),
-  approvalPolicy: z.enum(['review', 'drafts']),
-  collection: z.enum(['pages', 'posts']),
 })
 
 function Choice({ selected, icon, title, description, onClick }) {
@@ -49,14 +45,7 @@ export function ArcoFirstWizard({ site, onCreated, onSkip }) {
   const copy = useCopy()
   const form = useForm({
     resolver: zodResolver(schema),
-    defaultValues: {
-      goal: '',
-      mode: '',
-      interval: 0,
-      runAudit: false,
-      collection: 'pages',
-      approvalPolicy: 'review',
-    },
+    defaultValues: { goal: '', mode: '' },
   })
   const values = useWatch({ control: form.control })
   const [create, result] = useCreateWorkflowMutation()
@@ -70,22 +59,19 @@ export function ArcoFirstWizard({ site, onCreated, onSkip }) {
       fields: ['goal', 'mode'],
     },
     {
-      title: copy('arco_plan_question'),
+      title: copy('arco_diagnostic_plan'),
       shortTitle: copy('workflow_steps'),
-      description: copy('arco_plan_help'),
+      description: copy('arco_diagnostic_help'),
     },
-    { title: copy('arco_schedule_question'), shortTitle: copy('workflow_schedule') },
     {
       title: copy('arco_review_question'),
       shortTitle: copy('strategy_step_review'),
-      description: copy('arco_review_help'),
+      description: copy('arco_diagnostic_confirm_help'),
     },
   ]
   function choose(goal) {
     form.setValue('mode', goal.id, { shouldValidate: true })
     form.setValue('goal', copy('arco_goal_' + goal.id + '_text'), { shouldValidate: true })
-    form.setValue('runAudit', goal.runAudit)
-    form.setValue('interval', goal.interval)
   }
   async function submit(body) {
     if (submitting.current) return
@@ -94,15 +80,15 @@ export function ArcoFirstWizard({ site, onCreated, onSkip }) {
     try {
       const row = await create({
         site: site.id,
-        key: 'arco-first-' + site.id,
+        key: 'arco-diagnostic-' + site.id,
         body: {
-          name: copy('arco_workflow_' + body.mode),
+          name: copy('arco_diagnostic_name'),
           goal: body.goal,
-          interval_days: body.interval,
-          run_audit: body.runAudit,
-          collection: body.collection,
+          diagnostic_only: true,
+          interval_days: 0,
+          run_audit: true,
           run_growth: false,
-          approval_policy: body.approvalPolicy,
+          approval_policy: 'review',
           item_count: 5,
           start_at: null,
         },
@@ -115,12 +101,9 @@ export function ArcoFirstWizard({ site, onCreated, onSkip }) {
     }
   }
   const plan = [
-    ...(values.runAudit ? [['seoAgent', 'arco_step_seo']] : []),
-    ['strategyAgent', 'arco_step_strategy'],
-    [
-      'assistant',
-      values.approvalPolicy === 'drafts' ? 'arco_step_content_auto' : 'arco_step_content',
-    ],
+    ['strategyAgent', 'arco_diagnostic_readiness'],
+    ['seoAgent', 'arco_diagnostic_seo'],
+    ['growthAgent', 'arco_diagnostic_optional_growth'],
   ]
   const stageList = (
     <ol className="arco-plan-list">
@@ -148,7 +131,7 @@ export function ArcoFirstWizard({ site, onCreated, onSkip }) {
           steps={steps}
           busy={result.isLoading}
           ready={(index) => index !== 0 || Boolean(values.mode && values.goal?.trim())}
-          finish={copy('arco_confirm')}
+          finish={copy('arco_diagnostic_confirm')}
           onFinish={submit}
           cancel={
             <Button type="button" variant="secondary" onClick={onSkip}>
@@ -187,102 +170,22 @@ export function ArcoFirstWizard({ site, onCreated, onSkip }) {
               )}
               {index === 1 && (
                 <>
-                  <div className="seo-choice-grid">
-                    <Choice
-                      selected={values.runAudit}
-                      icon="search"
-                      title={copy('arco_audit_first')}
-                      description={copy('arco_audit_first_help')}
-                      onClick={() => form.setValue('runAudit', true)}
-                    />
-                    <Choice
-                      selected={!values.runAudit}
-                      icon="assignment"
-                      title={copy('arco_strategy_first')}
-                      description={copy('arco_strategy_first_help')}
-                      onClick={() => form.setValue('runAudit', false)}
-                    />
-                  </div>
-                  {values.runAudit && (
-                    <label>
-                      {copy('seo_audit_collection')}
-                      <select {...form.register('collection')}>
-                        <option value="pages">{copy('seo_audit_pages')}</option>
-                        <option value="posts">{copy('seo_audit_posts')}</option>
-                      </select>
-                    </label>
-                  )}
                   {stageList}
-                  <p className="muted">{copy('arco_growth_later')}</p>
+                  <p className="muted">{copy('arco_diagnostic_help')}</p>
                 </>
               )}
               {index === 2 && (
-                <div className="stack">
-                  <div className="seo-choice-grid">
-                    {[0, 7, 30].map((n) => (
-                      <Choice
-                        key={n}
-                        selected={values.interval === n}
-                        icon="calendar_month"
-                        title={copy('workflow_every_' + n)}
-                        onClick={() => form.setValue('interval', n)}
-                      />
-                    ))}
-                  </div>
-                  <h3>{copy('workflow_policy_question')}</h3>
-                  <div className="seo-choice-grid">
-                    <Choice
-                      selected={values.approvalPolicy === 'review'}
-                      icon="fact_check"
-                      title={copy('workflow_policy_review')}
-                      description={copy('workflow_policy_review_help')}
-                      onClick={() => form.setValue('approvalPolicy', 'review')}
-                    />
-                    <Choice
-                      selected={values.approvalPolicy === 'drafts'}
-                      icon="auto_awesome"
-                      title={copy('workflow_policy_drafts')}
-                      description={copy('workflow_policy_drafts_help')}
-                      onClick={() => form.setValue('approvalPolicy', 'drafts')}
-                    />
-                  </div>
-                </div>
-              )}
-              {index === 3 && (
                 <>
                   <WizardReview
                     entries={[
                       [copy('website_name'), site.name || site.url],
                       [copy('strategy_goal'), values.goal],
-                      [copy('workflow_name'), copy('arco_workflow_' + values.mode)],
-                      [copy('workflow_schedule'), copy('workflow_every_' + values.interval)],
-                      [copy('strategy_count'), '5'],
-                      [
-                        copy('workflow_policy_question'),
-                        copy('workflow_policy_' + values.approvalPolicy),
-                      ],
-                      ...(values.runAudit
-                        ? [
-                            [
-                              copy('seo_audit_collection'),
-                              copy(
-                                values.collection === 'pages'
-                                  ? 'seo_audit_pages'
-                                  : 'seo_audit_posts',
-                              ),
-                            ],
-                          ]
-                        : []),
+                      [copy('workflow_name'), copy('arco_diagnostic_name')],
+                      [copy('workflow_schedule'), copy('workflow_every_0')],
                     ]}
                   />
                   {stageList}
-                  <p>
-                    {copy(
-                      values.approvalPolicy === 'drafts'
-                        ? 'workflow_policy_drafts_help'
-                        : 'workflow_review_help',
-                    )}
-                  </p>
+                  <p>{copy('arco_diagnostic_confirm_help')}</p>
                 </>
               )}
             </div>
@@ -343,7 +246,7 @@ export function ArcoStart({ site, initiallyOpen = false, onSkip }) {
       <section className="card arco-start-banner">
         <AgentAvatar agent="workflowAgent" size={84} />
         <div className="stack">
-          <h2>{copy('arco_created')}</h2>
+          <h2>{copy('arco_diagnostic_created')}</h2>
           <p>{created.name}</p>
           <Link className="primary" href={routes.workflows}>
             {copy('arco_track')}

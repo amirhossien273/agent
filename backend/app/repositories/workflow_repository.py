@@ -87,6 +87,14 @@ class WorkflowRunRepository(BaseRepository[WorkflowRun]):
             limit,
         )
 
+    async def diagnostic_state(self, workspace_id, readiness_task_id):
+        return await self.session.scalar(
+            select(WorkflowRun.state).where(
+                WorkflowRun.workspace_id == workspace_id,
+                WorkflowRun.readiness_task_id == readiness_task_id,
+            )
+        )
+
     async def has_open_run(self, workspace_id, workflow_id):
         return bool(
             await self.session.scalar(
@@ -128,7 +136,15 @@ class WorkflowRunRepository(BaseRepository[WorkflowRun]):
             self.query()
             .where(
                 WorkflowRun.state.in_(
-                    ["audit", "growth", "strategy", "content", "review"]
+                    [
+                        "readiness",
+                        "audit",
+                        "audit_posts",
+                        "growth",
+                        "strategy",
+                        "content",
+                        "review",
+                    ]
                 ),
                 WorkflowRun.next_check_at <= current,
             )

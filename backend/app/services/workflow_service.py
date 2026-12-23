@@ -6,8 +6,12 @@ from app.core.security import now
 from app.entities import Agent, ContentStrategy, Task, Website, Workflow, WorkflowRun
 from app.exceptions.domain import AppError
 from app.repositories.agent_repository import AgentRepository
-from app.repositories.growth_repository import GrowthReportRepository
+from app.repositories.growth_repository import (
+    GrowthImportRepository,
+    GrowthReportRepository,
+)
 from app.repositories.strategy_repository import (
+    ReadinessRepository,
     StrategyItemRepository,
     StrategyRepository,
 )
@@ -48,7 +52,13 @@ def workflow_view(row):
 async def run_view(db, row):
     ids = [
         identifier
-        for identifier in (row.audit_task_id, row.growth_task_id, row.strategy_task_id)
+        for identifier in (
+            row.readiness_task_id,
+            row.audit_task_id,
+            row.posts_audit_task_id,
+            row.growth_task_id,
+            row.strategy_task_id,
+        )
         if identifier
     ]
     ids += [UUID(value) for value in row.content_task_ids]
@@ -67,6 +77,16 @@ async def run_view(db, row):
     content_states = [states.get(identifier) for identifier in row.content_task_ids]
     audit_result = tasks.get(str(row.audit_task_id))
     audit_summary = audit_result.result.get("seo_audit", {}) if audit_result else {}
+    posts_audit = tasks.get(str(row.posts_audit_task_id))
+    post_summary = posts_audit.result.get("seo_audit", {}) if posts_audit else {}
+    readiness_task = tasks.get(str(row.readiness_task_id))
+    readiness = (
+        await ReadinessRepository(db).for_task(
+            row.workspace_id, readiness_task.website_id, readiness_task.id
+        )
+        if readiness_task and readiness_task.state == "completed"
+        else None
+    )
     growth_task = tasks.get(str(row.growth_task_id))
     growth = (
         await GrowthReportRepository(db).for_task(
@@ -91,6 +111,8 @@ async def run_view(db, row):
         if "waiting_for_approval" in content_states
         else "review_remaining"
         if row.state == "completed" and pending
+        else "diagnostic_ready"
+        if row.state == "completed" and row.readiness_task_id
         else "finished"
         if row.state == "completed"
         else "running"
@@ -111,6 +133,18 @@ async def run_view(db, row):
         "strategy_summary": plan.summary if plan else None,
         "previous_strategy_id": previous,
         "audited_pages": audit_summary.get("total"),
+        "audited_posts": post_summary.get("total"),
+        "readiness": {
+            "stage": readiness.stage,
+            "summary": readiness.assessment.get("summary"),
+            "findings": readiness.assessment.get("findings", []),
+            "inventory": {
+                key: {"total": value.get("total"), "complete": value.get("complete")}
+                for key, value in readiness.inventory.items()
+            },
+        }
+        if readiness
+        else None,
         "growth_checked": bool(growth),
         "growth_period": [growth.period_start, growth.period_end] if growth else None,
         "growth_findings": growth.findings[:5] if growth else [],
@@ -124,6 +158,8 @@ async def run_view(db, row):
                 "workflow_id",
                 "scheduled_for",
                 "state",
+                "readiness_task_id",
+                "posts_audit_task_id",
                 "audit_task_id",
                 "growth_task_id",
                 "strategy_task_id",
@@ -175,6 +211,7 @@ async def start_strategy(db, workflow, run, scope):
     )
     args = StrategyInput(
         previous_strategy_id=previous,
+        include_other_collection=True,
         audit_task_id=run.audit_task_id,
         growth_task_id=run.growth_task_id,
         goal=config["goal"],
@@ -220,13 +257,57 @@ async def start_growth_or_strategy(db, workflow, run, scope):
         await start_strategy(db, workflow, run, scope)
 
 
+async def start_diagnostic_audit(db, workflow, run, scope, collection):
+    task = await create_task(
+        db,
+        scope,
+        TaskInput(
+            website_id=workflow.website_id,
+            action="seo_audit",
+            parameters={"collection": collection, "technical": True},
+        ),
+        f"workflow-initial-{collection}-{run.id}",
+    )
+    if collection == "pages":
+        run.audit_task_id = task.id
+        run.state = "audit"
+    else:
+        run.posts_audit_task_id = task.id
+        run.state = "audit_posts"
+
+
+async def finish_diagnostic_audits(db, workflow, run, scope):
+    imported = await GrowthImportRepository(db).latest(
+        scope.workspace_id, workflow.website_id
+    )
+    if imported is None:
+        run.state = "completed"
+        return
+    task = await create_task(
+        db,
+        scope,
+        TaskInput(
+            website_id=workflow.website_id,
+            action="growth_report",
+            parameters={"days": 28, "import_id": str(imported.id)},
+        ),
+        f"workflow-initial-growth-{run.id}",
+    )
+    run.growth_task_id = task.id
+    run.state = "growth"
+
+
 async def start_run(db, workflow, current):
     scope = await run_scope(db, workflow)
     run = await WorkflowRunRepository(db).create(
         workspace_id=workflow.workspace_id,
         workflow_id=workflow.id,
         scheduled_for=workflow.next_run_at,
-        state="audit" if workflow.configuration["run_audit"] else "strategy",
+        state="readiness"
+        if workflow.configuration.get("diagnostic_only")
+        else "audit"
+        if workflow.configuration["run_audit"]
+        else "strategy",
         next_check_at=current,
         content_task_ids=[],
     )
@@ -237,7 +318,19 @@ async def start_run(db, workflow, current):
     )
     if not workflow.interval_days:
         workflow.active = False
-    if workflow.configuration["run_audit"]:
+    if workflow.configuration.get("diagnostic_only"):
+        task = await create_task(
+            db,
+            scope,
+            TaskInput(
+                website_id=workflow.website_id,
+                action="site_readiness",
+                parameters={"goal": workflow.configuration["goal"]},
+            ),
+            f"workflow-initial-readiness-{run.id}",
+        )
+        run.readiness_task_id = task.id
+    elif workflow.configuration["run_audit"]:
         task = await create_task(
             db,
             scope,
@@ -267,6 +360,34 @@ def fail_run(run, message):
 async def advance(db, workflow, run, current):
     scope = await run_scope(db, workflow)
     run.next_check_at = current + CHECK_INTERVAL
+    if workflow.configuration.get("diagnostic_only"):
+        task_id = {
+            "readiness": run.readiness_task_id,
+            "audit": run.audit_task_id,
+            "audit_posts": run.posts_audit_task_id,
+            "growth": run.growth_task_id,
+        }.get(run.state)
+        if not task_id:
+            fail_run(run, "Diagnostic task is missing.")
+            return
+        task = await scoped(db, Task, workflow.workspace_id, task_id)
+        if task.state in {"failed", "cancelled"}:
+            fail_run(run, task.error or f"{run.state} task {task.state}.")
+        elif task.state == "completed":
+            if run.state == "readiness":
+                if not await ReadinessRepository(db).for_task(
+                    scope.workspace_id, workflow.website_id, task.id
+                ):
+                    fail_run(run, "Initial readiness report was not saved.")
+                else:
+                    await start_diagnostic_audit(db, workflow, run, scope, "pages")
+            elif run.state == "audit":
+                await start_diagnostic_audit(db, workflow, run, scope, "posts")
+            elif run.state == "audit_posts":
+                await finish_diagnostic_audits(db, workflow, run, scope)
+            else:
+                run.state = "completed"
+        return
     if run.state in {"audit", "growth", "strategy"}:
         task_id = (
             run.audit_task_id
@@ -384,6 +505,15 @@ class WorkflowService:
         site = await scoped(self.db, Website, scope.workspace_id, website_id)
         if not site.active:
             raise AppError(409, "website_inactive", "The website is inactive.")
+        if body.diagnostic_only:
+            body = body.model_copy(
+                update={
+                    "interval_days": 0,
+                    "approval_policy": "review",
+                    "run_audit": True,
+                    "run_growth": False,
+                }
+            )
         if body.run_growth:
             from app.services.growth_service import require_connection, require_import
 
@@ -401,7 +531,12 @@ class WorkflowService:
                 if (
                     previous.website_id != website_id
                     or previous.name != body.name
-                    or {"approval_policy": "review", **previous.configuration} != config
+                    or {
+                        "approval_policy": "review",
+                        "diagnostic_only": False,
+                        **previous.configuration,
+                    }
+                    != config
                     or previous.interval_days != body.interval_days
                 ):
                     raise AppError(
@@ -463,6 +598,10 @@ class WorkflowService:
                 409,
                 "recommendation_changed",
                 "Recommendations changed. Refresh and review the new plan.",
+            )
+        if item["configuration"].get("diagnostic_only") and approval_policy != "review":
+            raise AppError(
+                422, "diagnostic_read_only", "Initial discovery does not create drafts."
             )
         return await self.create(
             scope,

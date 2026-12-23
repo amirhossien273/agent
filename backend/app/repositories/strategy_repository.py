@@ -40,6 +40,15 @@ class ReadinessRepository(BaseRepository[SiteReadinessReport]):
     def __init__(self, session):
         super().__init__(session, SiteReadinessReport)
 
+    async def for_task(self, workspace_id, website_id, task_id):
+        return await self.session.scalar(
+            self.query().where(
+                SiteReadinessReport.workspace_id == workspace_id,
+                SiteReadinessReport.website_id == website_id,
+                SiteReadinessReport.task_id == task_id,
+            )
+        )
+
     async def latest_for_site(self, workspace_id, website_id):
         return await self.session.scalar(
             self.query()

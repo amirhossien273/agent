@@ -355,7 +355,7 @@ async def create_task(
             await require_connection(db, scope.workspace_id, site.id)
         if body.agent_id is None:
             body.agent_id = (await default_growth_agent(db, scope)).id
-    if body.action == "content_strategy":
+    if body.action in {"content_strategy", "site_readiness"}:
         from pydantic import ValidationError
 
         from app.schemas.strategy_schema import StrategyInput
@@ -442,7 +442,9 @@ async def create_task(
                 "growth_agent_required",
                 "Use the dedicated growth analyst for performance reports.",
             )
-        if (body.action == "content_strategy") != (agent.kind == "strategy"):
+        if (body.action in {"content_strategy", "site_readiness"}) != (
+            agent.kind == "strategy"
+        ):
             raise AppError(
                 403,
                 "strategy_agent_required",

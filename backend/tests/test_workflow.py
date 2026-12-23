@@ -278,3 +278,76 @@ async def test_auto_drafts_continue_without_approving_wordpress_changes(api):
     async with session_factory()() as db:
         task = await db.get(Task, UUID(next_run["strategy_task_id"]))
         assert task.payload["parameters"]["previous_strategy_id"] == run["strategy_id"]
+
+
+async def test_initial_discovery_queues_readiness_then_both_audits_without_csv_or_content(
+    api,
+):
+    from app.repositories.strategy_repository import ReadinessRepository
+
+    _, _, headers = await signup(api)
+    site = await website(api, headers)
+    response = await api.post(
+        "/api/v1/workflows",
+        params={"website_id": site},
+        headers=headers,
+        json={
+            "name": "First discovery",
+            "goal": "Launch",
+            "diagnostic_only": True,
+            "interval_days": 7,
+            "approval_policy": "drafts",
+        },
+    )
+    assert response.status_code == 201, response.text
+    assert response.json()["interval_days"] == 0
+    assert response.json()["configuration"]["approval_policy"] == "review"
+    endpoint = f"/api/v1/workflows/{response.json()['id']}/runs"
+
+    async def current():
+        return (await api.get(endpoint, headers=headers)).json()["items"][0]
+
+    await tick_workflows()
+    run = await current()
+    assert run["state"] == "readiness" and run["readiness_task_id"]
+    async with session_factory()() as db, db.begin():
+        task = await db.get(Task, UUID(run["readiness_task_id"]))
+        assert task.payload["action"] == "site_readiness"
+        await ReadinessRepository(db).create(
+            workspace_id=task.workspace_id,
+            website_id=task.website_id,
+            task_id=task.id,
+            strategy_id=None,
+            stage="foundation",
+            assessment={"summary": "Empty site", "findings": []},
+            inventory={
+                "pages": {"total": 0, "complete": True, "items": []},
+                "posts": {"total": 0, "complete": True, "items": []},
+            },
+        )
+        task.state = "completed"
+        row = await db.get(WorkflowRun, UUID(run["id"]))
+        row.next_check_at = now() - timedelta(seconds=1)
+    await tick_workflows()
+    for collection, field in (
+        ("pages", "audit_task_id"),
+        ("posts", "posts_audit_task_id"),
+    ):
+        run = await current()
+        assert run[field]
+        async with session_factory()() as db, db.begin():
+            task = await db.get(Task, UUID(run[field]))
+            assert task.payload["parameters"]["collection"] == collection
+            assert task.payload["parameters"]["technical"] is True
+            task.state = "completed"
+            task.result = {"seo_audit": {"total": 0, "expected": 0}}
+            row = await db.get(WorkflowRun, UUID(run["id"]))
+            row.next_check_at = now() - timedelta(seconds=1)
+        await tick_workflows()
+    run = await current()
+    assert run["state"] == "completed"
+    assert run["strategy_task_id"] is None and not run["content_task_ids"]
+    assert run["growth_task_id"] is None
+    assert run["report"]["readiness"]["summary"] == "Empty site"
+    assert run["report"]["audited_pages"] == run["report"]["audited_posts"] == 0
+    assert run["report"]["next_action"] == "diagnostic_ready"

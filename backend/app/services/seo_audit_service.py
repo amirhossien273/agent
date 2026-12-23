@@ -21,6 +21,62 @@ DEFAULT_CRITERIA = {
 }
 
 
+TECHNICAL_CRITERIA = {
+    "indexability_directive": "Exposed indexability directive",
+    "canonical_metadata": "Exposed canonical URL",
+    "google_index_status": "Google index status",
+}
+
+
+def technical_findings(item, base):
+    head = item.get("yoast_head_json")
+    head = head if isinstance(head, dict) else {}
+    robots = head.get("robots")
+    directive = robots.get("index") if isinstance(robots, dict) else None
+    if isinstance(directive, str):
+        directive = directive.strip().lower()
+    else:
+        directive = None
+    index_allowed = (
+        True if directive == "index" else False if directive == "noindex" else None
+    )
+    canonical = head.get("canonical")
+    valid = None
+    if isinstance(canonical, str) and canonical:
+        try:
+            url = urlsplit(canonical)
+            valid = (
+                True
+                if url.scheme in {"http", "https"}
+                and url.netloc == urlsplit(base).netloc
+                else None
+            )
+        except ValueError:
+            pass
+    return {
+        "indexability_directive": finding(
+            "indexability_directive",
+            index_allowed,
+            f"Exposed robots index directive: {directive}."
+            if directive
+            else "Indexability directive not exposed by WordPress.",
+            "Confirm whether this published page should use noindex.",
+        ),
+        "canonical_metadata": finding(
+            "canonical_metadata",
+            valid,
+            "Same-site canonical exposed; target intent is not verified."
+            if valid
+            else "Canonical absent, external, or unavailable; verify manually.",
+        ),
+        "google_index_status": finding(
+            "google_index_status",
+            None,
+            "Actual Google index status needs URL inspection or coverage data; not verified by WordPress.",
+        ),
+    }
+
+
 class Links(HTMLParser):
     def __init__(self, base: str):
         super().__init__()
@@ -92,6 +148,7 @@ async def audit_page(
     keyword: str,
     custom: list[str],
     language: str,
+    technical: bool = False,
 ) -> dict:
     title = wp_text(item, "title")
     html = wp_text(item, "content")
@@ -173,8 +230,11 @@ async def audit_page(
             "Review slug length and clarity; preserve redirects if changed.",
         ),
     }
+    if technical:
+        rows.update(technical_findings(item, base))
     criteria = {
         **DEFAULT_CRITERIA,
+        **(TECHNICAL_CRITERIA if technical else {}),
         **{f"custom_{i + 1}": value for i, value in enumerate(custom)},
     }
     semantic = {k: v for k, v in criteria.items() if k not in rows}

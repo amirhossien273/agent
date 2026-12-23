@@ -3,7 +3,7 @@
 import json
 from hashlib import sha256
 
-from app.entities import Website
+from app.entities import Task, Website
 from app.repositories.growth_repository import (
     GrowthImportRepository,
     GrowthReportRepository,
@@ -11,7 +11,10 @@ from app.repositories.growth_repository import (
 from app.repositories.strategy_repository import ReadinessRepository
 from app.repositories.task_repository import TaskRepository
 from app.repositories.website_repository import WebsiteRepository
-from app.repositories.workflow_repository import WorkflowRepository
+from app.repositories.workflow_repository import (
+    WorkflowRepository,
+    WorkflowRunRepository,
+)
 from app.schemas.workflow_schema import WorkflowInput
 from app.services.access import scoped
 
@@ -63,6 +66,19 @@ async def recommendations(db, scope, website_id):
     imported = await GrowthImportRepository(db).latest(scope.workspace_id, site.id)
     growth = await GrowthReportRepository(db).latest(scope.workspace_id, site.id)
     assessed = readiness.stage if readiness else None
+    goal_context = ""
+    if readiness:
+        origin_task = await scoped(db, Task, scope.workspace_id, readiness.task_id)
+        goal_context = str(origin_task.payload.get("parameters", {}).get("goal") or "")[
+            :450
+        ]
+        if origin_task.payload.get("action") == "site_readiness":
+            status = await WorkflowRunRepository(db).diagnostic_state(
+                scope.workspace_id, readiness.task_id
+            )
+            if status != "completed":
+                assessed = None
+
     evidence = {
         "brand_name": brand_name,
         "has_audience": bool(audience.strip()),
@@ -88,10 +104,13 @@ async def recommendations(db, scope, website_id):
         index = 0 if site.language == "fa" else 2
         body = WorkflowInput(
             name=names[index],
-            goal=names[index + 1],
+            goal=(names[index + 1] + ("\n" + goal_context if goal_context else ""))[
+                :1000
+            ],
             audience=audience,
             interval_days=7 if kind == "seo" else 0,
-            run_audit=kind == "seo",
+            diagnostic_only=kind == "assessment",
+            run_audit=kind in {"seo", "assessment"},
             run_growth=kind == "growth",
             growth_source="csv",
             approval_policy="review",

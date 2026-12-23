@@ -9,6 +9,8 @@ from app.schemas.responses import ResponseSchema, ResponseTimestamp
 
 class StrategyInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    assessment_only: bool = False
+    include_other_collection: bool = False
     audit_task_id: UUID | None = None
     growth_task_id: UUID | None = None
     previous_strategy_id: UUID | None = None

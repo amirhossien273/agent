@@ -28,6 +28,7 @@ class SEOAuditInput(SEOChecklistInput):
         None, min_length=1, max_length=1000
     )
     keyword: str = Field("", max_length=180)
+    technical: bool = False
 
     @model_validator(mode="after")
     def unique_targets(self):

@@ -32,26 +32,20 @@ test('launch onboarding proposes strategy first and does not create anything bef
   expect(screen.getByRole('button', { name: 'nextStep' })).toBeDisabled()
   await user.click(screen.getByRole('button', { name: /arco_goal_launch/ }))
   await next(user)
-  expect(screen.getByRole('button', { name: /arco_strategy_first/ })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
-  expect(screen.queryByText('arco_step_seo')).not.toBeInTheDocument()
-  await next(user)
-  expect(screen.getByRole('button', { name: 'workflow_every_0' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
+  expect(screen.getByText('arco_diagnostic_readiness')).toBeVisible()
+  expect(screen.getByText('arco_diagnostic_seo')).toBeVisible()
+  expect(screen.getByText('arco_diagnostic_optional_growth')).toBeVisible()
   await next(user)
   expect(mockCreate).not.toHaveBeenCalled()
-  await user.click(screen.getByRole('button', { name: 'arco_confirm' }))
+  await user.click(screen.getByRole('button', { name: 'arco_diagnostic_confirm' }))
   await waitFor(() =>
     expect(mockCreate).toHaveBeenCalledWith(
       expect.objectContaining({
         site: 'site-a',
-        key: 'arco-first-site-a',
+        key: 'arco-diagnostic-site-a',
         body: expect.objectContaining({
-          run_audit: false,
+          run_audit: true,
+          diagnostic_only: true,
           interval_days: 0,
           run_growth: false,
           goal: 'arco_goal_launch_text',
@@ -59,10 +53,10 @@ test('launch onboarding proposes strategy first and does not create anything bef
       }),
     ),
   )
-  expect(screen.getByText('arco_created')).toBeVisible()
+  expect(screen.getByText('arco_diagnostic_created')).toBeVisible()
 })
 
-test('dashboard offers editable SEO plan for a connected site, with weekly recommendation', async () => {
+test('dashboard offers editable discovery goal without asking for scheduling or write permission', async () => {
   const user = userEvent.setup()
   render(<ArcoStart site={site} />)
   await user.click(screen.getByRole('button', { name: 'arco_start' }))
@@ -70,16 +64,9 @@ test('dashboard offers editable SEO plan for a connected site, with weekly recom
   await user.clear(screen.getByLabelText('workflow_goal_input'))
   await user.type(screen.getByLabelText('workflow_goal_input'), 'Improve landing pages')
   await next(user)
-  expect(screen.getByText('arco_step_seo')).toBeVisible()
+  expect(screen.getByText('arco_diagnostic_seo')).toBeVisible()
   await next(user)
-  expect(screen.getByRole('button', { name: 'workflow_every_7' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
-  await user.click(screen.getByRole('button', { name: 'workflow_every_0' }))
-  await user.click(screen.getByRole('button', { name: /workflow_policy_drafts/ }))
-  await next(user)
-  await user.click(screen.getByRole('button', { name: 'arco_confirm' }))
+  await user.click(screen.getByRole('button', { name: 'arco_diagnostic_confirm' }))
   await waitFor(() =>
     expect(mockCreate).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -87,7 +74,8 @@ test('dashboard offers editable SEO plan for a connected site, with weekly recom
           run_audit: true,
           interval_days: 0,
           goal: 'Improve landing pages',
-          approval_policy: 'drafts',
+          approval_policy: 'review',
+          diagnostic_only: true,
         }),
       }),
     ),
