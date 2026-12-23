@@ -5,7 +5,7 @@ import { ArcoStart } from '@/components/workflows/ArcoStart'
 const mockCreate = jest.fn()
 const mockList = jest.fn()
 let mockManager = true
-jest.mock('@/components/workflows/BrandReadiness', () => ({ BrandReadiness: () => null }))
+jest.mock('@/components/workflows/ArcoSitePreparation', () => ({ ArcoSitePreparation: () => null }))
 jest.mock('next-intl', () => ({
   useTranslations: () => (key, values) => (values?.site ? key + ': ' + values.site : key),
 }))

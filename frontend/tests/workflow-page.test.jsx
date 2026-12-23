@@ -6,7 +6,7 @@ const mockCreate = jest.fn()
 const mockPatch = jest.fn()
 const mockApprove = jest.fn()
 const mockList = jest.fn(() => ({ currentData: { items: [], total: 0 } }))
-jest.mock('@/components/workflows/BrandReadiness', () => ({ BrandReadiness: () => null }))
+jest.mock('@/components/workflows/ArcoSitePreparation', () => ({ ArcoSitePreparation: () => null }))
 jest.mock('@/components/workflows/ArcoSuggestions', () => ({ ArcoSuggestions: () => null }))
 jest.mock('next-intl', () => ({ useTranslations: () => (key) => key }))
 jest.mock('@/hooks/useWebsiteContext', () => ({

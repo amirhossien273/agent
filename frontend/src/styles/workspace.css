@@ -1839,3 +1839,14 @@ body {
 .brand-readiness-checklist li > :last-child { margin-inline-start: auto; }
 .brand-answer { min-block-size: 6rem; }
 .dialog-content.brand-readiness-dialog { inline-size: min(94vw, 54rem); }
+
+.arco-preparation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: .75rem;
+}
+.arco-preparation h2, .arco-preparation h3 { margin: 0; }
+.arco-preparation-icon.ready { color: #319c72; }
+.arco-preparation-icon.missing { color: #bc8545; }
+.arco-preparation-icon.unknown { color: var(--muted); }
+.arco-preparation-grid .secondary { align-self: flex-start; }

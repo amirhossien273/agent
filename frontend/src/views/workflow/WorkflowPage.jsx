@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { Component, useState, useRef, useEffect } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { ArcoSuggestions } from '@/components/workflows/ArcoSuggestions'
-import { BrandReadiness } from '@/components/workflows/BrandReadiness'
+import { ArcoSitePreparation } from '@/components/workflows/ArcoSitePreparation'
 import { WorkflowRunReport } from '@/components/workflows/WorkflowRunReport'
 import { AgentHeading } from '@/components/agents/AgentCharacter'
 import { useCopy } from '@/i18n/useCopy'
@@ -498,7 +498,7 @@ function WorkflowWorkspace({ site }) {
   }, [manager])
   return (
     <div className="stack">
-      <BrandReadiness key={site.id} site={site} />
+      <ArcoSitePreparation key={site.id} site={site} />
       <div className="split">
         <p>{copy('workflow_explanation')}</p>
         {manager && (
