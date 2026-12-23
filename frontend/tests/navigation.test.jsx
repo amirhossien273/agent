@@ -21,3 +21,8 @@ test('SEO agent is accessible between assistant and website cards', () => {
   expect(links[1]).toHaveTextContent('seoAgent')
   expect(links[1].querySelector('.module-art')).toHaveAttribute('data-module', 'seoAgent')
 })
+
+test('content assistant has a distinct localized name', () => {
+  expect(require('../src/messages/fa.json').product.assistant).toBe('دستیار محتوا')
+  expect(require('../src/messages/en.json').product.assistant).toBe('Content Assistant')
+})
