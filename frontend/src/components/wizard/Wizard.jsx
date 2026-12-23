@@ -18,7 +18,7 @@ export function WizardProgress({ steps, index }) {
           <span className="step-index" aria-hidden>
             {position < index ? <Check size={14} /> : position + 1}
           </span>
-          <span className="step-label">{step.title}</span>
+          <span className="step-label">{step.shortTitle || step.title}</span>
         </li>
       ))}
     </ol>

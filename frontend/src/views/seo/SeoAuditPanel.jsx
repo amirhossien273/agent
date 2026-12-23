@@ -1,18 +1,19 @@
 'use client'
 
 import { useState } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useCopy } from '@/i18n/useCopy'
 import { useGetAgentsQuery } from '@/api/agentApi'
 import { taskApi, useGetTaskQuery, useGetTasksQuery, useGetSeoReportsQuery } from '@/api/taskApi'
-import { useGetWebsiteCollectionQuery, websiteApi } from '@/api/websiteApi'
+import { websiteApi } from '@/api/websiteApi'
 import { Feedback, TaskLink } from '@/components/common'
 import { Button } from '@/components/ui/Button'
 import { useAction } from '@/hooks/useAction'
 import { useMutationDispatcher } from '@/hooks/useMutationDispatcher'
 import { usePermissions } from '@/hooks/usePermissions'
+import { SeoAuditWizard } from './SeoAuditWizard'
 
 const schema = z.object({
   collection: z.enum(['pages', 'posts']),
@@ -59,26 +60,19 @@ export function SeoAuditPanel({ site }) {
   const [taskId, setTaskId] = useState('')
   const [compareId, setCompareId] = useState('')
   const [reportPage, setReportPage] = useState(1)
-  const [search, setSearch] = useState('')
-  const [page, setPage] = useState(1)
-  const {
-    register,
-    handleSubmit,
-    control,
-    setValue,
-    formState: { errors },
-  } = useForm({
+  const [wizardVersion, setWizardVersion] = useState(0)
+  const [started, setStarted] = useState(false)
+  const [savedCriteria, setSavedCriteria] = useState(site.seo_criteria || [])
+  const form = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
       collection: 'pages',
       remote_id: '',
       keyword: '',
-      criteria: (site.seo_criteria || []).join('\n'),
+      criteria: savedCriteria.join('\n'),
     },
   })
-  const collection = useWatch({ control, name: 'collection' })
-  const remoteId = useWatch({ control, name: 'remote_id' })
-  const items = useGetWebsiteCollectionQuery({ id: site.id, collection, page, search, limit: 20 })
+  const { reset } = form
   const history = useGetTasksQuery(
     { website_id: site.id, limit: 100, action: 'seo_audit' },
     { pollingInterval: 10000 },
@@ -106,126 +100,72 @@ export function SeoAuditPanel({ site }) {
     <section className="card stack">
       <h2>{copy('seo_audit')}</h2>
       <p>{copy('seo_audit_description')}</p>
-      {can('editor') && (
-        <form
-          className="stack"
-          onSubmit={handleSubmit(async (values) => {
-            const result = await action.run(async () => {
+      {can('editor') &&
+        (started ? (
+          <div className="seo-conversation stack" role="status">
+            <div className="seo-agent-message">
+              <span className="seo-agent-avatar" aria-hidden="true" />
+              <p>{copy('seo_wizard_started')}</p>
+            </div>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                reset({
+                  collection: 'pages',
+                  remote_id: '',
+                  keyword: '',
+                  criteria: savedCriteria.join('\n'),
+                })
+                setStarted(false)
+                setWizardVersion((value) => value + 1)
+              }}
+            >
+              {copy('seo_wizard_new')}
+            </Button>
+          </div>
+        ) : (
+          <SeoAuditWizard
+            key={wizardVersion}
+            form={form}
+            site={site}
+            busy={action.busy}
+            onFinish={async (values) => {
               const criteria = values.criteria
                 .split('\n')
                 .map((line) => line.trim())
                 .filter(Boolean)
-              if (JSON.stringify(criteria) !== JSON.stringify(site.seo_criteria || [])) {
-                await mutate(websiteApi.endpoints.updateSeoCriteria, {
-                  id: site.id,
-                  body: { custom_criteria: criteria },
-                })
-              }
-              return mutate(taskApi.endpoints.enqueueTask, {
-                key: crypto.randomUUID(),
-                body: {
-                  action: 'seo_audit',
-                  website_id: site.id,
-                  parameters: {
-                    collection: values.collection,
-                    remote_id: values.remote_id ? Number(values.remote_id) : null,
-                    keyword: values.keyword.trim(),
-                    custom_criteria: criteria,
+              const result = await action.run(async () => {
+                if (JSON.stringify(criteria) !== JSON.stringify(savedCriteria)) {
+                  await mutate(websiteApi.endpoints.updateSeoCriteria, {
+                    id: site.id,
+                    body: { custom_criteria: criteria },
+                  })
+                  setSavedCriteria(criteria)
+                }
+                return mutate(taskApi.endpoints.enqueueTask, {
+                  key: crypto.randomUUID(),
+                  body: {
+                    action: 'seo_audit',
+                    website_id: site.id,
+                    parameters: {
+                      collection: values.collection,
+                      remote_id: values.remote_id ? Number(values.remote_id) : null,
+                      keyword: values.keyword.trim(),
+                      custom_criteria: criteria,
+                    },
                   },
-                },
-              })
-            }, copy('seo_audit_queued'))
-            if (result?.id) {
-              setTaskId(result.id)
-              setReportPage(1)
-              setCompareId('')
-            }
-          })}
-        >
-          <label>
-            {copy('seo_audit_collection')}
-            <select
-              {...register('collection', {
-                onChange: () => {
-                  setValue('remote_id', '')
-                  setPage(1)
-                  setSearch('')
-                },
-              })}
-            >
-              <option value="pages">{copy('seo_audit_pages')}</option>
-              <option value="posts">{copy('seo_audit_posts')}</option>
-            </select>
-          </label>
-          <label>
-            {copy('seo_audit_search')}
-            <input
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value)
-                setPage(1)
-              }}
-            />
-          </label>
-          <label>
-            {copy('seo_audit_target')}
-            <select {...register('remote_id')}>
-              <option value="">{copy('seo_audit_all')}</option>
-              {remoteId &&
-                !(items.currentData?.items || []).some((row) => String(row.id) === remoteId) && (
-                  <option value={remoteId}>#{remoteId}</option>
-                )}
-              {(items.currentData?.items || []).map((row) => (
-                <option key={row.id} value={String(row.id)}>
-                  {row.title?.rendered || row.title?.raw || row.id}
-                </option>
-              ))}
-            </select>
-          </label>
-          {items.isError && <p role="alert">{copy('seo_audit_page_error')}</p>}
-          <div className="split">
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={page === 1}
-              onClick={() => setPage(page - 1)}
-            >
-              {copy('seo_audit_previous')}
-            </Button>
-            <span>
-              {page} / {items.currentData?.pages || 1}
-            </span>
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={page >= (items.currentData?.pages || 1)}
-              onClick={() => setPage(page + 1)}
-            >
-              {copy('seo_audit_next')}
-            </Button>
-          </div>
-          <label>
-            {copy('seo_audit_keyword')}
-            <input maxLength={180} {...register('keyword')} />
-          </label>
-          <label>
-            {copy('seo_audit_criteria')}
-            <textarea rows={4} maxLength={3100} {...register('criteria')} />
-          </label>
-          {errors.criteria && <p role="alert">{copy('seo_audit_criteria_error')}</p>}
-          <details>
-            <summary>{copy('seo_audit_default_checks')}</summary>
-            <ul>
-              {checks.map((id) => (
-                <li key={id}>{copy('seo_criterion_' + id)}</li>
-              ))}
-            </ul>
-          </details>
-          <div>
-            <Button disabled={action.busy}>{copy('seo_audit_run')}</Button>
-          </div>
-        </form>
-      )}
+                })
+              }, copy('seo_audit_queued'))
+              if (result?.id) {
+                setTaskId(result.id)
+                setReportPage(1)
+                setCompareId('')
+                setStarted(true)
+              }
+            }}
+          />
+        ))}
       <Feedback action={action} />
       <label>
         {copy('seo_audit_history')}
@@ -262,7 +202,16 @@ export function SeoAuditPanel({ site }) {
             <Button
               variant="secondary"
               type="button"
-              onClick={() => setValue('criteria', report.custom_criteria.join('\n'))}
+              onClick={() => {
+                reset({
+                  collection: 'pages',
+                  remote_id: '',
+                  keyword: '',
+                  criteria: report.custom_criteria.join('\n'),
+                })
+                setStarted(false)
+                setWizardVersion((value) => value + 1)
+              }}
             >
               {copy('seo_audit_reuse_criteria')}
             </Button>
