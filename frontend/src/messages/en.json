@@ -11,11 +11,13 @@
     "workspaceDescription": "Start any part of your WordPress work from here.",
     "startWithPrompt": "Start with a prompt",
     "moduleDescriptions": {
+      "seoAgent": "Audit pages and improve search visibility",
       "assistant": "Create and edit through chat",
       "websites": "Connect and manage WordPress",
       "content": "Pages, posts, and drafts",
       "tasks": "Track runs and review approvals"
     },
+    "seoAgent": "SEO Agent",
     "workspaceContext": "Your workspace",
     "noSelectedSite": "No site selected",
     "modelAvailable": "Models available",

@@ -11,11 +11,13 @@
     "workspaceDescription": "هر بخش از کار با وردپرس را از همین‌جا شروع کن.",
     "startWithPrompt": "با یک درخواست شروع کن",
     "moduleDescriptions": {
+      "seoAgent": "تحلیل صفحات و بهبود دیده‌شدن در جست‌وجو",
       "assistant": "ساخت و ویرایش با گفت‌وگو",
       "websites": "اتصال و مدیریت وردپرس",
       "content": "برگه‌ها، نوشته‌ها و پیش‌نویس‌ها",
       "tasks": "پیگیری اجراها و تأییدها"
     },
+    "seoAgent": "ایجنت سئو",
     "workspaceContext": "فضای کار شما",
     "noSelectedSite": "سایتی انتخاب نشده",
     "modelAvailable": "مدل‌ها در دسترس‌اند",
