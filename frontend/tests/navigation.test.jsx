@@ -8,19 +8,19 @@ jest.mock('@/hooks/useWebsiteContext', () => ({
   useWebsiteContext: () => ({ activeSite: { id: 'site-1', name: 'Operations Manager' } }),
 }))
 
-test('SEO agent is accessible between assistant and website cards', () => {
+test('selected website first, then process manager, dedicated agents, and tasks', () => {
   render(<WorkspaceCards />)
   const links = screen.getAllByRole('link')
   expect(links.map((link) => link.getAttribute('href'))).toEqual([
+    '/websites/site-1',
+    '/workflows',
     '/agents/chat',
     '/seo',
     '/strategy',
-    '/workflows',
-    '/websites/site-1',
     '/tasks',
   ])
-  expect(links[1]).toHaveTextContent('seoAgent')
-  expect(links[1].querySelector('.module-art')).toHaveAttribute('data-module', 'seoAgent')
+  expect(links[3]).toHaveTextContent('seoAgent')
+  expect(links[3].querySelector('.module-art')).toHaveAttribute('data-module', 'seoAgent')
 })
 
 test('content assistant has a distinct localized name', () => {
