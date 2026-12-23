@@ -35,7 +35,9 @@ export function AgentCard({ agent }) {
                 ? routes.seo
                 : agent.kind === 'strategy'
                   ? routes.strategy
-                  : routes.chat
+                  : agent.kind === 'workflow'
+                    ? routes.workflows
+                    : routes.chat
             }
             onClick={() => agent.kind === 'content' && dispatch(agentSelected(agent.id))}
           >
@@ -44,7 +46,9 @@ export function AgentCard({ agent }) {
                 ? 'seo_audit'
                 : agent.kind === 'strategy'
                   ? 'strategy_agent'
-                  : 'start_conversation',
+                  : agent.kind === 'workflow'
+                    ? 'workflow_agent'
+                    : 'start_conversation',
             )}
           </Link>
         </div>

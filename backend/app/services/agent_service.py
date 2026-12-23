@@ -74,6 +74,10 @@ def agent_view(row: Agent, *fields: str) -> dict:
 
 
 def validate_tools(kind: str, names: list[str]) -> list[str]:
+    if kind == "workflow":
+        if names:
+            raise AppError(422, "workflow_tools", "Workflow agents coordinate persisted tasks only.")
+        return []
     if kind == "strategy":
         if names and names != ["generate_content_strategy"]:
             raise AppError(

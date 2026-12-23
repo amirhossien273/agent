@@ -73,6 +73,7 @@ export function AgentForm({ agent, onSaved }) {
             <option value="content">{copy('content_agent')}</option>
             <option value="seo">{copy('seo_agent')}</option>
             <option value="strategy">{copy('strategy_agent')}</option>
+            <option value="workflow">{copy('workflow_agent')}</option>
           </select>
         </label>
       )}

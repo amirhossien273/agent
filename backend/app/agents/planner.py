@@ -54,6 +54,8 @@ class ExecutionPolicy:
 
     def authorize(self, tool: BaseTool) -> None:
         self.scope.require(tool.permission)
+        if self.agent and self.agent.kind == "workflow":
+            raise AppError(403, "workflow_tool_blocked", "The process manager coordinates workflow tasks only.")
         if bool(self.agent and self.agent.kind == "strategy") != (
             tool.name == "generate_content_strategy"
         ):

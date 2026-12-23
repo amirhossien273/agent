@@ -23,6 +23,8 @@ from app.entities.website import Website
 from app.entities.website_brand_profile import BrandProfile
 from app.entities.website_credential import WebsiteCredential
 from app.entities.worker_heartbeat import WorkerHeartbeat
+from app.entities.workflow import Workflow
+from app.entities.workflow_run import WorkflowRun
 from app.entities.workspace import Workspace
 from app.entities.workspace_member import WorkspaceMember
 
@@ -53,6 +55,8 @@ __all__ = [
     "Website",
     "WebsiteCredential",
     "WorkerHeartbeat",
+    "Workflow",
+    "WorkflowRun",
     "Workspace",
     "WorkspaceMember",
     "WorkspaceRecord",

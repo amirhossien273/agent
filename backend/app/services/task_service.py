@@ -386,6 +386,8 @@ async def create_task(
         agent = await scoped(db, Agent, scope.workspace_id, body.agent_id)
         if not agent.enabled:
             raise AppError(409, "agent_disabled", "Select an enabled agent.")
+        if agent.kind == "workflow":
+            raise AppError(403, "workflow_agent_required", "Use the process manager workflow interface.")
         if (body.action == "content_strategy") != (agent.kind == "strategy"):
             raise AppError(
                 403,

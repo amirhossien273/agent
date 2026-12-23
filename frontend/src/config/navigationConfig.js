@@ -4,6 +4,7 @@ export const primaryNavigation = [
   { key: 'assistant', href: routes.chat, tone: 'violet' },
   { key: 'seoAgent', href: routes.seo, tone: 'pink' },
   { key: 'strategyAgent', href: routes.strategy, tone: 'violet' },
+  { key: 'workflowAgent', href: routes.workflows, tone: 'mint' },
   { key: 'websites', href: routes.websites, tone: 'blue' },
   { key: 'tasks', href: routes.tasks, tone: 'mint' },
 ]

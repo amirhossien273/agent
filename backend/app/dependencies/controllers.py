@@ -14,6 +14,7 @@ from app.controllers.strategy_controller import StrategyController
 from app.controllers.task_controller import TaskController
 from app.controllers.user_controller import UserController
 from app.controllers.website_controller import WebsiteController
+from app.controllers.workflow_controller import WorkflowController
 from app.controllers.workspace_controller import WorkspaceController
 from app.dependencies.request import DB
 from app.repositories.agent_repository import AgentRepository
@@ -26,6 +27,7 @@ from app.repositories.strategy_repository import StrategyRepository
 from app.repositories.task_repository import TaskRepository
 from app.repositories.user_repository import UserRepository
 from app.repositories.website_repository import WebsiteRepository
+from app.repositories.workflow_repository import WorkflowRepository
 from app.repositories.workspace_repository import WorkspaceRepository
 from app.services.agent_service import AgentService
 from app.services.ai_model_service import AIModelService
@@ -39,6 +41,7 @@ from app.services.report_service import ReportService
 from app.services.task_service import TaskService
 from app.services.user_service import UserService
 from app.services.website_service import WebsiteService
+from app.services.workflow_service import WorkflowService
 from app.services.workspace_service import WorkspaceService
 
 
@@ -137,3 +140,9 @@ def provide_strategy_controller(db: DB) -> StrategyController:
 
 
 StrategyControllerDep = Annotated[StrategyController, Depends(provide_strategy_controller)]
+
+
+def provide_workflow_controller(db: DB) -> WorkflowController:
+    return WorkflowController(WorkflowService(WorkflowRepository(db)))
+
+WorkflowControllerDep = Annotated[WorkflowController, Depends(provide_workflow_controller)]

@@ -15,6 +15,7 @@ test('SEO agent is accessible between assistant and website cards', () => {
     '/agents/chat',
     '/seo',
     '/strategy',
+    '/workflows',
     '/websites/site-1',
     '/tasks',
   ])

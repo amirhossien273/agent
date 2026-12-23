@@ -14,6 +14,7 @@ export const baseApi = createApi({
     'Conversation',
     'Task',
     'Strategy',
+    'Workflow',
     'TaskSteps',
     'Content',
     'ContentVersions',

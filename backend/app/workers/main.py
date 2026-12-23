@@ -6,6 +6,7 @@ from uuid import uuid4
 
 from app.agents.engine import AgentEngine, LeaseLost, finish_failure
 from app.core.config import settings
+from app.services.workflow_service import tick_workflows
 from app.workers.queue import claim, heartbeat
 
 logger = logging.getLogger("wordpress_agent.worker")
@@ -22,6 +23,10 @@ async def consume(name: str, stop: asyncio.Event) -> None:
     while not stop.is_set():
         try:
             await heartbeat(name)
+            try:
+                await tick_workflows()
+            except Exception as error:  # noqa: BLE001 - unrelated queued tasks must continue
+                logger.error("workflow_tick_failed error_type=%s", type(error).__name__)
             item = await claim(name)
             if item is None:
                 try:

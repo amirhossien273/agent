@@ -13,6 +13,7 @@ export const routes = {
   media: '/media',
   seo: '/seo',
   strategy: '/strategy',
+  workflows: '/workflows',
   brands: '/brands',
   templates: '/templates',
   activity: '/activity',

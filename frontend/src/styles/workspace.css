@@ -1730,3 +1730,9 @@ body {
   .strategy-goal-options { grid-template-columns: 1fr; }
   .strategy-goal-choice { min-block-size: 0; grid-template-columns: auto 1fr; align-items: center; }
 }
+
+.module-art[data-module='workflowAgent'] {
+  background-image: url('/illustrations/process-manager.svg');
+  background-size: contain;
+  background-position: center;
+}

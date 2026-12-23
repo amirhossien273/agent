@@ -13,6 +13,7 @@ from app.routes.v1 import (
     tasks,
     users,
     websites,
+    workflows,
     workspaces,
 )
 
@@ -21,6 +22,7 @@ router = APIRouter(prefix="/api/v1")
 for module in (
     auth,
     users,
+    workflows,
     workspaces,
     websites,
     agents,
